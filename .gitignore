@@ -1,0 +1,7 @@
+# Instructor-only blueprint (never push to GitHub)
+course_master_blueprint.md
+
+# macOS / OS artifacts
+.DS_Store
+._*
+Thumbs.db

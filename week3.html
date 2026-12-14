@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Week 03 • Web 3D Fundamentals with Three.js</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#060913',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: clamp(14px, 1.12vw, 22px);
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #04060d;
+            color: #f1f5f9;
+            user-select: none;
+        }
+
+        .code-block {
+            user-select: text;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .slide-frame {
+            width: min(95vw, calc((100vh - 5rem) * (16 / 9)), 1760px);
+            aspect-ratio: 16 / 9;
+            max-height: calc(100vh - 5rem);
+            background: linear-gradient(145deg, #0b1120 0%, #080d19 100%);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+            border-radius: 1.25rem;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.75);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .canvas-host {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 0.875rem;
+            background: radial-gradient(circle at 50% 45%, #111b30 0%, #070b14 100%);
+        }
+
+        .canvas-host canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            outline: none;
+        }
+
+        input[type="range"] {
+            accent-color: #14b8a6;
+            cursor: pointer;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+    </style>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+
+<body class="flex flex-col items-center justify-center w-screen h-screen bg-[#04060d] text-slate-100">
+
+    <main id="slideFrame" class="slide-frame">
+        <header class="h-12 px-7 border-b border-slate-800/70 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <span class="text-xs font-mono tracking-wider text-teal-400 font-semibold">010123219 DIGITAL TWIN AND
+                    AI</span>
+                <span class="text-slate-700">•</span>
+                <span id="headerModuleTitle" class="text-xs font-mono text-slate-400">01 • COVER</span>
+            </div>
+            <div class="text-xs font-mono text-slate-500">Week 03 • Web 3D Fundamentals with Three.js</div>
+        </header>
+
+        <section id="slideStage" class="flex-1 w-full overflow-hidden p-7 md:p-8 flex items-center justify-center">
+        </section>
+
+        <div class="w-full h-1 bg-slate-900 shrink-0">
+            <div id="progressBar"
+                class="h-full bg-gradient-to-r from-teal-500 to-indigo-400 transition-all duration-300"
+                style="width: 6.25%;"></div>
+        </div>
+    </main>
+
+    <nav
+        class="w-full max-w-[1760px] px-6 h-12 flex items-center justify-between text-xs font-mono text-slate-400 shrink-0">
+        <div class="flex items-center gap-3">
+            <button id="btnToggleDrawer"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-teal-400 flex items-center gap-1.5 transition cursor-pointer"
+                title="Slide Index (M)">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+                </svg>
+                <span>Slides (M)</span>
+            </button>
+            <span class="hidden sm:inline text-slate-600">← / → Arrow keys to navigate</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button id="btnPrev"
+                class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none border border-slate-800 text-slate-200 transition cursor-pointer">
+                ← Prev
+            </button>
+            <span id="slideCounter" class="text-teal-400 font-semibold min-w-[4.5rem] text-center">01 / 16</span>
+            <button id="btnNext"
+                class="px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 disabled:opacity-35 disabled:pointer-events-none text-slate-950 font-semibold transition cursor-pointer">
+                Next →
+            </button>
+        </div>
+    </nav>
+
+    <aside id="slideDrawer"
+        class="fixed inset-y-0 left-0 w-80 bg-slate-900/95 backdrop-blur-xl border-r border-slate-800 z-50 transform -translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+            <div>
+                <div class="text-[11px] font-mono text-teal-400">010123219 • WEEK 03</div>
+                <div class="font-display font-bold text-base text-white">Lecture Outline (16 Slides)</div>
+            </div>
+            <button id="btnCloseDrawer"
+                class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <div id="drawerList" class="flex-1 overflow-y-auto p-2.5 space-y-1"></div>
+    </aside>
+    <div id="drawerBackdrop" class="fixed inset-0 bg-black/60 z-40 hidden"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+        const SLIDES = [
+            { id: 1, tag: '01 • COVER', title: 'Web 3D Fundamentals with Three.js' },
+            { id: 2, tag: '02 • AI-ERA MINDSET', title: 'Learning 3D Engineering in the AI Era' },
+            { id: 3, tag: '03 • RENDERING PIPELINE', title: 'The Three.js Rendering Pipeline' },
+            { id: 4, tag: '04 • CAMERA SYSTEMS', title: 'Perspective vs. Orthographic Camera' },
+            { id: 5, tag: '05 • CLIPPING & Z-FIGHTING', title: 'Frustum Near/Far & Z-Fighting Precision' },
+            { id: 6, tag: '06 • ISOMETRIC & PIP', title: 'Isometric View & PiP Overview' },
+            { id: 7, tag: '07 • INSTANCING', title: 'Primitives & InstancedMesh Performance' },
+            { id: 8, tag: '08 • PBR & COLOR SPACE', title: 'PBR Materials & sRGB ColorSpace' },
+            { id: 9, tag: '09 • LIGHTING & SHADOWS', title: 'Lighting & Shadow Acne Bias' },
+            { id: 10, tag: '10 • TRANSFORMS & PIVOTS', title: 'Y-Up vs. Z-Up & Group Pivot Hierarchy' },
+            { id: 11, tag: '11 • GLTF & BOX3', title: 'Loading .glb Assets & Box3 Calibration' },
+            { id: 12, tag: '12 • STATE-DRIVEN MOTION', title: 'AnimationMixer & State-Driven Visuals' },
+            { id: 13, tag: '13 • RAYCASTING', title: '3D Raycasting & Orbit Drag Guard' },
+            { id: 14, tag: '14 • SPATIAL UI & FOCUS', title: '3D-to-2D Telemetry Labels & Lerp Focus' },
+            { id: 15, tag: '15 • LAB 03 BRIEF', title: 'Hands-On Lab 03: Digital Twin Viewport' },
+            { id: 16, tag: '16 • LIVE LAB 03 DEMO', title: 'Reference Prototype: Complete Lab 03 App' },
+        ];
+
+        let currentSlideIndex = 0;
+        let activeCleanup = null;
+
+        const stage = document.getElementById('slideStage');
+        const headerModuleTitle = document.getElementById('headerModuleTitle');
+        const slideCounter = document.getElementById('slideCounter');
+        const progressBar = document.getElementById('progressBar');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnNext = document.getElementById('btnNext');
+        const slideDrawer = document.getElementById('slideDrawer');
+        const drawerBackdrop = document.getElementById('drawerBackdrop');
+        const drawerList = document.getElementById('drawerList');
+
+        // =========================================================================
+        // REUSABLE THREE.JS SANDBOX HELPER
+        // =========================================================================
+        function createSandbox(hostEl, options = {}) {
+            const {
+                fov = 45,
+                cameraPos = [6, 5, 8],
+                enableShadows = true,
+                useEnvironment = false,
+                customRender = null,
+            } = options;
+
+            const scene = new THREE.Scene();
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.05;
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            renderer.shadowMap.enabled = enableShadows;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            hostEl.appendChild(renderer.domElement);
+
+            let envRT = null;
+            if (useEnvironment) {
+                const pmrem = new THREE.PMREMGenerator(renderer);
+                envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+                scene.environment = envRT.texture;
+                pmrem.dispose();
+            }
+
+            const w = Math.max(hostEl.clientWidth, 1);
+            const h = Math.max(hostEl.clientHeight, 1);
+            let activeCamera = new THREE.PerspectiveCamera(fov, w / h, 0.1, 150);
+            activeCamera.position.set(...cameraPos);
+
+            const controls = new OrbitControls(activeCamera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+
+            let onFrameCallback = null;
+            let animId = null;
+            let disposed = false;
+
+            const handleResize = () => {
+                if (disposed) return;
+                const cw = Math.max(hostEl.clientWidth, 1);
+                const ch = Math.max(hostEl.clientHeight, 1);
+                renderer.setSize(cw, ch, false);
+                const asp = cw / ch;
+                if (activeCamera.isPerspectiveCamera) {
+                    activeCamera.aspect = asp;
+                    activeCamera.updateProjectionMatrix();
+                } else if (activeCamera.isOrthographicCamera) {
+                    const s = activeCamera.userData.orthoSize || 5.5;
+                    activeCamera.left = -s * asp;
+                    activeCamera.right = s * asp;
+                    activeCamera.top = s;
+                    activeCamera.bottom = -s;
+                    activeCamera.updateProjectionMatrix();
+                }
+            };
+
+            const resizeObserver = new ResizeObserver(() => handleResize());
+            resizeObserver.observe(hostEl);
+            handleResize();
+
+            const clock = new THREE.Clock();
+            const animate = () => {
+                if (disposed) return;
+                animId = requestAnimationFrame(animate);
+                const dt = clock.getDelta();
+                const elapsed = clock.getElapsedTime();
+                controls.update();
+                if (onFrameCallback) onFrameCallback(dt, elapsed);
+
+                const cw = Math.max(hostEl.clientWidth, 1);
+                const ch = Math.max(hostEl.clientHeight, 1);
+                if (customRender) {
+                    customRender(renderer, scene, activeCamera, cw, ch);
+                } else {
+                    renderer.render(scene, activeCamera);
+                }
+            };
+            animate();
+
+            return {
+                scene,
+                renderer,
+                controls,
+                getCamera: () => activeCamera,
+                setCamera: (cam) => {
+                    activeCamera = cam;
+                    controls.object = cam;
+                    handleResize();
+                },
+                setOnFrame: (fn) => { onFrameCallback = fn; },
+                dispose: () => {
+                    disposed = true;
+                    if (animId) cancelAnimationFrame(animId);
+                    resizeObserver.disconnect();
+                    controls.dispose();
+                    if (envRT) envRT.dispose();
+                    scene.traverse((obj) => {
+                        if (obj.geometry) obj.geometry.dispose();
+                        if (obj.material) {
+                            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                            mats.forEach((m) => {
+                                if (m.map) m.map.dispose();
+                                m.dispose();
+                            });
+                        }
+                    });
+                    renderer.dispose();
+                    if (renderer.domElement.parentNode === hostEl) {
+                        hostEl.removeChild(renderer.domElement);
+                    }
+                },
+            };
+        }
+
+        function addCleanFloor(scene, size = 14) {
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(size, size),
+                new THREE.MeshStandardMaterial({ color: 0x0b1222, roughness: 0.85, metalness: 0.1 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            const grid = new THREE.GridHelper(size, size, 0x1e293b, 0x131c31);
+            grid.position.y = 0.005;
+            scene.add(grid);
+        }
+
+        // =========================================================================
+        // SLIDE 01: CLEAN MINIMALIST COVER
+        // =========================================================================
+        function renderSlide01() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-8 items-center">
+          <div class="col-span-7 flex flex-col justify-center space-y-5 pr-4">
+            <div class="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 font-mono text-xs">
+              <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+              <span>010123219 DIGITAL TWIN AND AI • WEEK 03</span>
+            </div>
+
+            <h1 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-white leading-[1.12]">
+              Web 3D Fundamentals <br/>
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-indigo-400">with Three.js</span>
+            </h1>
+
+            <p class="text-base text-slate-300 max-w-xl leading-relaxed">
+              Engineering browser-based 3D Digital Twin viewports—from camera frustums and PBR lighting to spatial hierarchies, raycasting, and live telemetry overlays.
+            </p>
+
+            <div class="pt-1 border-t border-slate-800/80 max-w-xl">
+              <div class="text-sm font-display font-bold text-white">Dr. Pruk Sasithong</div>
+              <div class="text-xs font-mono text-slate-400 mt-0.5">
+                Dept. of Electrical &amp; Computer Engineering, KMUTNB • Semester 2/2569
+              </div>
+            </div>
+
+            <div class="pt-1 flex items-center gap-4">
+              <button id="btnCoverStart" class="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm transition cursor-pointer">
+                Start Lecture →
+              </button>
+              <span class="text-xs font-mono text-slate-500">Use ← / → keys to step through 16 slides</span>
+            </div>
+          </div>
+
+          <div class="col-span-5 h-full max-h-[26rem]">
+            <div id="canvas01" class="canvas-host border border-slate-800/80"></div>
+          </div>
+        </div>
+      `;
+
+            document.getElementById('btnCoverStart').addEventListener('click', () => goToSlide(1));
+
+            const host = document.getElementById('canvas01');
+            const sb = createSandbox(host, { fov: 42, cameraPos: [4.2, 3.2, 5.2], enableShadows: false });
+            sb.controls.enableZoom = false;
+
+            sb.scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.1));
+            const dir = new THREE.DirectionalLight(0x2dd4bf, 2.0);
+            dir.position.set(5, 6, 4);
+            sb.scene.add(dir);
+
+            const core = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(1.15, 1),
+                new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.25, metalness: 0.5 })
+            );
+            const cage = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(1.65, 1),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.35 })
+            );
+            const ring = new THREE.Mesh(
+                new THREE.TorusGeometry(2.15, 0.025, 16, 72),
+                new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.5 })
+            );
+            ring.rotation.x = Math.PI / 2.3;
+            sb.scene.add(core, cage, ring);
+
+            sb.setOnFrame((dt) => {
+                core.rotation.y += dt * 0.45;
+                core.rotation.x += dt * 0.2;
+                cage.rotation.y -= dt * 0.25;
+                ring.rotation.z += dt * 0.15;
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 02: LEARNING IN THE AI ERA (5 PILLARS)
+        // =========================================================================
+        function renderSlide02() {
+            const pillars = [
+                {
+                    num: '01',
+                    title: 'Spatial Mental Models > Memorizing APIs',
+                    desc: 'LLMs write Three.js syntax instantly—but only an engineer who understands frustums, coordinate spaces, and hierarchies can diagnose why a scene looks distorted.'
+                },
+                {
+                    num: '02',
+                    title: 'Auditing AI-Generated 3D Code',
+                    desc: 'Treat generated code like a Junior Developer PR: inspect for missing GPU .dispose() calls, linear vs. sRGB color bugs, and uncentered model origins.'
+                },
+                {
+                    num: '03',
+                    title: 'Layered Scene Debugging',
+                    desc: 'Isolate failures systematically across layers: Scene → Camera → Lighting → Transforms → Raycasting, using AxesHelper and BoxHelper instead of blind re-prompting.'
+                },
+                {
+                    num: '04',
+                    title: 'State-Driven Telemetry Mindset',
+                    desc: 'Every 3D transform, emissive color, and animation speed represents physical equipment state—preparing the viewport for live IoT streams.'
+                },
+                {
+                    num: '05',
+                    title: 'Explainable Engineering Decisions',
+                    desc: 'Justify architectural trade-offs—such as Orthographic vs. Perspective cameras or InstancedMesh batching—to maintain smooth 60 FPS performance.'
+                }
+            ];
+
+            stage.innerHTML = `
+        <div class="w-full h-full flex flex-col justify-between py-1">
+          <div>
+            <div class="font-mono text-xs text-teal-400">PEDAGOGICAL FRAMEWORK</div>
+            <h2 class="font-display text-3xl font-bold text-white mt-0.5">Learning 3D Engineering in the AI Era</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Five core competencies that distinguish a Digital Twin engineer from a prompt copy-paster</p>
+          </div>
+
+          <div class="grid grid-cols-5 gap-4 my-auto">
+            ${pillars.map((p) => `
+              <div class="bg-slate-900/90 border border-slate-800 hover:border-teal-500/50 rounded-2xl p-4 flex flex-col justify-between transition">
+                <div>
+                  <div class="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center font-mono text-xs font-bold text-teal-300 mb-3">
+                    ${p.num}
+                  </div>
+                  <h3 class="font-display font-bold text-sm text-white leading-snug mb-2">${p.title}</h3>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">${p.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="text-xs font-mono text-slate-500 flex justify-between border-t border-slate-800/70 pt-2.5">
+            <span>Principle: AI accelerates boilerplate; engineers own spatial correctness &amp; system architecture.</span>
+            <span class="text-teal-400">5 Pillars • Week 03</span>
+          </div>
+        </div>
+      `;
+            return null;
+        }
+
+        // =========================================================================
+        // SLIDE 03: THE THREE.JS RENDERING PIPELINE (SINGLE-CLICK INTERACTIVE CARDS)
+        // =========================================================================
+        function renderSlide03() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-2 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">CORE ARCHITECTURE</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">The Three.js Rendering Pipeline</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Click any pipeline stage below to toggle its live effect in the 3D scene</p>
+            </div>
+
+            <div class="space-y-2 flex-1 flex flex-col justify-center min-h-0">
+              <button id="pipeCard0" class="w-full text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold text-teal-400">01 • SCENE GRAPH</span>
+                  <span id="pipeTag0" class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">SOLID + AXES</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">Container holding meshes, lights, and local coordinate frames.</p>
+              </button>
+
+              <button id="pipeCard1" class="w-full text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold text-sky-400">02 • CAMERA FRUSTUM</span>
+                  <span id="pipeTag1" class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">FRUSTUM HIDDEN</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">Defines viewpoint &amp; projection volume (near/far clipping planes).</p>
+              </button>
+
+              <button id="pipeCard2" class="w-full text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold text-amber-400">03 • LIGHT &amp; PBR</span>
+                  <span id="pipeTag2" class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300">LIGHTS ON</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">PBR materials require light energy—without lights, surfaces render black.</p>
+              </button>
+
+              <button id="pipeCard3" class="w-full text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800/80 border border-slate-800 transition cursor-pointer">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold text-indigo-400">04 • RENDERER LOOP</span>
+                  <span id="pipeTag3" class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300">RUNNING (60 FPS)</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-1">WebGLRenderer rasterizes 3D geometry onto 2D pixels each frame.</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas03" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas03');
+            const sb = createSandbox(host, { fov: 45, cameraPos: [5.5, 4.5, 7.0] });
+
+            const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.9);
+            const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+            sun.position.set(5, 8, 5);
+            sun.castShadow = true;
+            sb.scene.add(hemi, sun);
+            addCleanFloor(sb.scene, 12);
+
+            const axes = new THREE.AxesHelper(2.5);
+            sb.scene.add(axes);
+
+            const rotorGroup = new THREE.Group();
+            rotorGroup.position.y = 1.4;
+            sb.scene.add(rotorGroup);
+
+            const hubMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.3, metalness: 0.4 });
+            const ringMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.35, metalness: 0.5 });
+
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.3, 24), hubMat);
+            hub.castShadow = true;
+            const torus = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.14, 16, 48), ringMat);
+            torus.castShadow = true;
+            rotorGroup.add(hub, torus);
+
+            const witnessCam = new THREE.PerspectiveCamera(36, 1.35, 1.2, 6.2);
+            witnessCam.position.set(-3.4, 2.5, 3.4);
+            witnessCam.lookAt(0, 1.4, 0);
+            const camHelper = new THREE.CameraHelper(witnessCam);
+            camHelper.visible = false;
+            sb.scene.add(camHelper);
+
+            let isWireframe = false;
+            let showFrustum = false;
+            let lightsOn = true;
+            let isAnimating = true;
+
+            document.getElementById('pipeCard0').addEventListener('click', () => {
+                isWireframe = !isWireframe;
+                hubMat.wireframe = isWireframe;
+                ringMat.wireframe = isWireframe;
+                const tag = document.getElementById('pipeTag0');
+                tag.textContent = isWireframe ? 'WIREFRAME ON' : 'SOLID + AXES';
+                tag.className = isWireframe
+                    ? 'font-mono text-[11px] px-2 py-0.5 rounded bg-teal-950 text-teal-300'
+                    : 'font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300';
+            });
+
+            document.getElementById('pipeCard1').addEventListener('click', () => {
+                showFrustum = !showFrustum;
+                camHelper.visible = showFrustum;
+                if (showFrustum) sb.getCamera().position.set(7.8, 6.2, 9.2);
+                else sb.getCamera().position.set(5.5, 4.5, 7.0);
+                const tag = document.getElementById('pipeTag1');
+                tag.textContent = showFrustum ? 'FRUSTUM SCANNING' : 'FRUSTUM HIDDEN';
+                tag.className = showFrustum
+                    ? 'font-mono text-[11px] px-2 py-0.5 rounded bg-sky-950 text-sky-300'
+                    : 'font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300';
+            });
+
+            document.getElementById('pipeCard2').addEventListener('click', () => {
+                lightsOn = !lightsOn;
+                hemi.visible = lightsOn;
+                sun.visible = lightsOn;
+                const tag = document.getElementById('pipeTag2');
+                tag.textContent = lightsOn ? 'LIGHTS ON' : 'NO LIGHTS (BLACK)';
+                tag.className = lightsOn
+                    ? 'font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300'
+                    : 'font-mono text-[11px] px-2 py-0.5 rounded bg-rose-950 text-rose-300';
+            });
+
+            document.getElementById('pipeCard3').addEventListener('click', () => {
+                isAnimating = !isAnimating;
+                const tag = document.getElementById('pipeTag3');
+                tag.textContent = isAnimating ? 'RUNNING (60 FPS)' : 'LOOP PAUSED';
+                tag.className = isAnimating
+                    ? 'font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-300'
+                    : 'font-mono text-[11px] px-2 py-0.5 rounded bg-amber-950 text-amber-300';
+            });
+
+            sb.setOnFrame((dt, elapsed) => {
+                if (isAnimating) {
+                    rotorGroup.rotation.y += dt * 0.9;
+                    torus.rotation.x += dt * 0.6;
+                }
+                if (showFrustum) {
+                    const angle = Math.PI * 0.72 + Math.sin(elapsed * 0.9) * 0.45;
+                    const radius = 4.4 + Math.sin(elapsed * 1.3) * 0.75;
+                    witnessCam.position.set(
+                        Math.cos(angle) * radius,
+                        2.3 + Math.sin(elapsed * 0.7) * 0.35,
+                        Math.sin(angle) * radius
+                    );
+                    witnessCam.lookAt(0, 1.4, 0);
+                    witnessCam.updateMatrixWorld();
+                    camHelper.update();
+                }
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 04: PERSPECTIVE VS ORTHOGRAPHIC CAMERA
+        // =========================================================================
+        function renderSlide04() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-3 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">PROJECTION MATRICES</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">Perspective vs. Orthographic Camera</h2>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                <strong>PerspectiveCamera</strong> mimics human vision with foreshortening. <strong>OrthographicCamera</strong> keeps parallel lines parallel—ideal for CAD inspection and floorplans.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnPersp04" class="py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer">Perspective</button>
+                <button id="btnOrtho04" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">Orthographic</button>
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1">
+                  <span id="camParamLabel04" class="text-slate-400">Field of View (FOV):</span>
+                  <span id="camParamVal04" class="text-teal-300">45°</span>
+                </div>
+                <input id="camSlider04" type="range" min="20" max="90" value="45" class="w-full" />
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <pre class="code-block text-xs text-cyan-200 leading-snug">// Perspective: frustum cone
+new THREE.PerspectiveCamera(45, aspect, 0.1, 100);
+// Orthographic: parallel box (no depth shrinkage)
+new THREE.OrthographicCamera(-d*asp, d*asp, d, -d, 0.1, 100);</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas04" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas04');
+            const sb = createSandbox(host, { fov: 45, cameraPos: [0, 5.5, 9.5] });
+
+            sb.scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.0));
+            const dir = new THREE.DirectionalLight(0xffffff, 2.0);
+            dir.position.set(5, 9, 6);
+            dir.castShadow = true;
+            sb.scene.add(dir);
+            addCleanFloor(sb.scene, 14);
+
+            [-3.5, -1.2, 1.2, 3.5].forEach((z, idx) => {
+                const tower = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.4, 2.4, 1.4),
+                    new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? 0x14b8a6 : 0x38bdf8, roughness: 0.35 })
+                );
+                tower.position.set(0, 1.2, z);
+                tower.castShadow = true;
+                sb.scene.add(tower);
+            });
+
+            const perspCam = sb.getCamera();
+            const orthoCam = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 100);
+            orthoCam.userData.orthoSize = 4.5;
+            let isOrtho = false;
+
+            const slider = document.getElementById('camSlider04');
+            const labelEl = document.getElementById('camParamLabel04');
+            const valEl = document.getElementById('camParamVal04');
+
+            document.getElementById('btnPersp04').addEventListener('click', () => {
+                isOrtho = false;
+                perspCam.position.copy(orthoCam.position);
+                sb.setCamera(perspCam);
+                document.getElementById('btnPersp04').className = 'py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer';
+                document.getElementById('btnOrtho04').className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+                labelEl.textContent = 'Field of View (FOV):';
+                slider.min = '20';
+                slider.max = '90';
+                slider.value = String(perspCam.fov);
+                valEl.textContent = `${perspCam.fov}°`;
+            });
+
+            document.getElementById('btnOrtho04').addEventListener('click', () => {
+                isOrtho = true;
+                orthoCam.position.copy(perspCam.position);
+                sb.setCamera(orthoCam);
+                document.getElementById('btnOrtho04').className = 'py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer';
+                document.getElementById('btnPersp04').className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+                labelEl.textContent = 'Ortho Frustum Half-Height:';
+                slider.min = '2';
+                slider.max = '10';
+                slider.value = String(orthoCam.userData.orthoSize);
+                valEl.textContent = `${orthoCam.userData.orthoSize}m`;
+            });
+
+            slider.addEventListener('input', (e) => {
+                const v = Number(e.target.value);
+                if (!isOrtho) {
+                    perspCam.fov = v;
+                    perspCam.updateProjectionMatrix();
+                    valEl.textContent = `${v}°`;
+                } else {
+                    orthoCam.userData.orthoSize = v;
+                    sb.setCamera(orthoCam);
+                    valEl.textContent = `${v}m`;
+                }
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 05: FRUSTUM NEAR/FAR CLIPPING & Z-FIGHTING
+        // =========================================================================
+        function renderSlide05() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-2.5 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">DEPTH BUFFER PRECISION</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">Frustum Near/Far &amp; Z-Fighting</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                WebGL packs depth precision logarithmically near the <code class="text-teal-300">near</code> plane. Setting <code class="text-rose-300">near = 0.0001</code> starves the depth buffer, causing coplanar decals to flicker (<strong>Z-Fighting</strong>).
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnZGood05" class="py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer">Healthy (near = 0.5)</button>
+                <button id="btnZBad05" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-rose-300 cursor-pointer">AI Bug (near = 0.0001)</button>
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1">
+                  <span class="text-slate-400">Near Clipping Plane:</span>
+                  <span id="nearVal05" class="text-teal-300">0.50m</span>
+                </div>
+                <input id="nearSlider05" type="range" min="0.5" max="7.5" step="0.25" value="0.5" class="w-full" />
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <pre class="code-block text-xs text-cyan-200 leading-snug">// Keep near/far ratio tight (e.g., 0.1 to 500)
+const camera = new THREE.PerspectiveCamera(45, asp, 0.1, 500);
+// Or enable logarithmicDepthBuffer for huge sites</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas05" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas05');
+            const sb = createSandbox(host, { fov: 45, cameraPos: [0, 3.6, 6.2] });
+
+            sb.scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.0));
+            const dir = new THREE.DirectionalLight(0xffffff, 1.9);
+            dir.position.set(4, 8, 5);
+            sb.scene.add(dir);
+            addCleanFloor(sb.scene, 12);
+
+            const baseBox = new THREE.Mesh(
+                new THREE.BoxGeometry(2.8, 1.8, 2.2),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
+            );
+            baseBox.position.y = 0.9;
+            sb.scene.add(baseBox);
+
+            const decalPanel = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.1, 1.1),
+                new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.3 })
+            );
+            decalPanel.position.set(0, 0.95, 1.1012);
+            sb.scene.add(decalPanel);
+
+            const cam = sb.getCamera();
+            cam.near = 0.5;
+            cam.far = 100;
+            cam.updateProjectionMatrix();
+
+            const slider = document.getElementById('nearSlider05');
+            const valEl = document.getElementById('nearVal05');
+
+            document.getElementById('btnZGood05').addEventListener('click', () => {
+                cam.near = 0.5;
+                cam.far = 100;
+                cam.updateProjectionMatrix();
+                slider.value = '0.5';
+                valEl.textContent = '0.50m (Clean)';
+                document.getElementById('btnZGood05').className = 'py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer';
+                document.getElementById('btnZBad05').className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-rose-300 cursor-pointer';
+            });
+
+            document.getElementById('btnZBad05').addEventListener('click', () => {
+                cam.near = 0.0001;
+                cam.far = 50000;
+                cam.updateProjectionMatrix();
+                valEl.textContent = '0.0001m (Z-Fighting!)';
+                document.getElementById('btnZBad05').className = 'py-2 rounded-lg bg-rose-500 text-white text-xs font-semibold cursor-pointer';
+                document.getElementById('btnZGood05').className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+            });
+
+            slider.addEventListener('input', (e) => {
+                const v = Number(e.target.value);
+                cam.near = v;
+                cam.far = 100;
+                cam.updateProjectionMatrix();
+                valEl.textContent = `${v.toFixed(2)}m`;
+            });
+
+            sb.setOnFrame((_, elapsed) => {
+                cam.position.x = Math.sin(elapsed * 1.4) * 1.1;
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 06: ISOMETRIC VIEW & PIP OVERVIEW (SETSCISSOR)
+        // =========================================================================
+        function renderSlide06() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-3 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">DIGITAL TWIN DASHBOARD UX</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">Isometric View &amp; PiP Overview</h2>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                True isometric projection positions an orthographic camera at <strong>45° azimuth</strong> and <strong>35.264° elevation</strong> (<code class="text-teal-300">atan(1/√2)</code>), paired with a <code class="text-sky-300">setScissor</code> Picture-in-Picture map.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnIsoSnap06" class="py-2 px-3 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-semibold cursor-pointer">Snap Isometric (45°)</button>
+                <button id="btnPip06" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">PiP Minimap: ON</button>
+              </div>
+              <div class="font-mono text-[11px] text-slate-400">
+                Elevation: <span class="text-teal-300">35.264°</span> • Azimuth: <span class="text-teal-300">45.0°</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <pre class="code-block text-xs text-cyan-200 leading-snug">renderer.setScissorTest(true);
+renderer.setViewport(x, y, pipW, pipH);
+renderer.setScissor(x, y, pipW, pipH);
+renderer.render(scene, topDownCamera);</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas06" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas06');
+            let showPip = true;
+
+            const pipCam = new THREE.OrthographicCamera(-5.5, 5.5, 5.5, -5.5, 0.1, 50);
+            pipCam.position.set(0, 14, 0);
+            pipCam.lookAt(0, 0, 0);
+
+            const sb = createSandbox(host, {
+                fov: 45,
+                cameraPos: [6, 6, 6],
+                customRender: (renderer, scene, mainCam, cw, ch) => {
+                    renderer.setScissorTest(false);
+                    renderer.setViewport(0, 0, cw, ch);
+                    renderer.render(scene, mainCam);
+
+                    if (showPip) {
+                        const pipSize = Math.round(Math.min(cw, ch) * 0.30);
+                        const pad = 14;
+                        const px = cw - pipSize - pad;
+                        const py = ch - pipSize - pad;
+
+                        renderer.setScissorTest(true);
+                        renderer.setViewport(px, py, pipSize, pipSize);
+                        renderer.setScissor(px, py, pipSize, pipSize);
+                        renderer.setClearColor(0x060b16, 1);
+                        renderer.clear(true, true, false);
+                        renderer.render(scene, pipCam);
+                        renderer.setScissorTest(false);
+                        renderer.setClearColor(0x000000, 0);
+                    }
+                }
+            });
+
+            sb.scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.0));
+            const dir = new THREE.DirectionalLight(0xffffff, 1.9);
+            dir.position.set(6, 9, 5);
+            dir.castShadow = true;
+            sb.scene.add(dir);
+            addCleanFloor(sb.scene, 12);
+
+            const colors = [0x14b8a6, 0x3b82f6, 0xf59e0b, 0x8b5cf6];
+            [[-2.2, 0.8, -1.8], [2.0, 1.2, -1.5], [-1.8, 0.6, 2.0], [2.2, 0.9, 2.1]].forEach((pos, idx) => {
+                const box = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.6, pos[1] * 2, 1.6),
+                    new THREE.MeshStandardMaterial({ color: colors[idx], roughness: 0.35 })
+                );
+                box.position.set(...pos);
+                box.castShadow = true;
+                sb.scene.add(box);
+            });
+
+            const orthoIso = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 100);
+            orthoIso.userData.orthoSize = 4.8;
+            const snapIsometric = () => {
+                const d = 8;
+                const elev = Math.atan(1 / Math.SQRT2);
+                const azim = Math.PI / 4;
+                orthoIso.position.set(
+                    d * Math.cos(elev) * Math.sin(azim),
+                    d * Math.sin(elev),
+                    d * Math.cos(elev) * Math.cos(azim)
+                );
+                sb.controls.target.set(0, 0.5, 0);
+                sb.setCamera(orthoIso);
+            };
+            snapIsometric();
+
+            document.getElementById('btnIsoSnap06').addEventListener('click', snapIsometric);
+            document.getElementById('btnPip06').addEventListener('click', (e) => {
+                showPip = !showPip;
+                e.target.textContent = `PiP Minimap: ${showPip ? 'ON' : 'OFF'}`;
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 07: PRIMITIVES & INSTANCEDMESH PERFORMANCE
+        // =========================================================================
+        function renderSlide07() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-3 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">GPU BATCHING &amp; DRAW CALLS</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">Primitives &amp; InstancedMesh</h2>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                Rendering 1,500 identical IoT sensor nodes with individual <code class="text-amber-300">THREE.Mesh</code> objects issues 1,500 GPU draw calls. <code class="text-teal-300">InstancedMesh</code> batches them into <strong>1 single draw call</strong>.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1">
+                  <span class="text-slate-400">Sensor Node Count:</span>
+                  <span id="countVal07" class="text-teal-300">1,000 nodes</span>
+                </div>
+                <input id="countSlider07" type="range" min="100" max="2000" step="100" value="1000" class="w-full" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnInstanced07" class="py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer">InstancedMesh</button>
+                <button id="btnStandard07" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">Standard Mesh</button>
+              </div>
+
+              <div class="flex items-center justify-between pt-1 font-mono text-xs border-t border-slate-800">
+                <span class="text-slate-400">WebGL Draw Calls:</span>
+                <span id="drawCalls07" class="text-emerald-400 font-bold">1 draw call</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <pre class="code-block text-xs text-cyan-200 leading-snug">const inst = new THREE.InstancedMesh(geo, mat, 1000);
+inst.setMatrixAt(i, dummy.matrix);
+inst.instanceMatrix.needsUpdate = true;</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas07" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas07');
+            const sb = createSandbox(host, { fov: 46, cameraPos: [7, 6, 8], enableShadows: false });
+
+            sb.scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.1));
+            const dir = new THREE.DirectionalLight(0x2dd4bf, 1.8);
+            dir.position.set(5, 8, 5);
+            sb.scene.add(dir);
+
+            const geo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+            const mat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.3, metalness: 0.4 });
+            const group = new THREE.Group();
+            sb.scene.add(group);
+
+            let nodeCount = 1000;
+            let useInstanced = true;
+            const dummy = new THREE.Object3D();
+
+            const rebuild = () => {
+                while (group.children.length > 0) {
+                    group.remove(group.children[0]);
+                }
+
+                const side = Math.ceil(Math.cbrt(nodeCount));
+                const spacing = 0.42;
+                const offset = ((side - 1) * spacing) / 2;
+
+                if (useInstanced) {
+                    const instMesh = new THREE.InstancedMesh(geo, mat, nodeCount);
+                    let idx = 0;
+                    for (let x = 0; x < side && idx < nodeCount; x++) {
+                        for (let y = 0; y < side && idx < nodeCount; y++) {
+                            for (let z = 0; z < side && idx < nodeCount; z++) {
+                                dummy.position.set(x * spacing - offset, y * spacing - offset, z * spacing - offset);
+                                dummy.updateMatrix();
+                                instMesh.setMatrixAt(idx++, dummy.matrix);
+                            }
+                        }
+                    }
+                    instMesh.instanceMatrix.needsUpdate = true;
+                    group.add(instMesh);
+                    document.getElementById('drawCalls07').textContent = '1 draw call';
+                    document.getElementById('drawCalls07').className = 'text-emerald-400 font-bold';
+                } else {
+                    let idx = 0;
+                    for (let x = 0; x < side && idx < nodeCount; x++) {
+                        for (let y = 0; y < side && idx < nodeCount; y++) {
+                            for (let z = 0; z < side && idx < nodeCount; z++) {
+                                const m = new THREE.Mesh(geo, mat);
+                                m.position.set(x * spacing - offset, y * spacing - offset, z * spacing - offset);
+                                group.add(m);
+                                idx++;
+                            }
+                        }
+                    }
+                    document.getElementById('drawCalls07').textContent = `${nodeCount.toLocaleString()} draw calls`;
+                    document.getElementById('drawCalls07').className = 'text-amber-400 font-bold';
+                }
+            };
+
+            rebuild();
+
+            document.getElementById('countSlider07').addEventListener('input', (e) => {
+                nodeCount = Number(e.target.value);
+                document.getElementById('countVal07').textContent = `${nodeCount.toLocaleString()} nodes`;
+                rebuild();
+            });
+
+            document.getElementById('btnInstanced07').addEventListener('click', () => {
+                useInstanced = true;
+                document.getElementById('btnInstanced07').className = 'py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer';
+                document.getElementById('btnStandard07').className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+                rebuild();
+            });
+
+            document.getElementById('btnStandard07').addEventListener('click', () => {
+                useInstanced = false;
+                document.getElementById('btnStandard07').className = 'py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer';
+                document.getElementById('btnInstanced07').className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+                rebuild();
+            });
+
+            sb.setOnFrame((dt) => {
+                group.rotation.y += dt * 0.25;
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 08: PBR MATERIALS & SRGB COLORSPACE
+        // =========================================================================
+        function renderSlide08() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-2.5 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">PHYSICALLY BASED RENDERING</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">PBR Materials &amp; sRGB ColorSpace</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                <strong>Roughness</strong> controls specular blur (0 = mirror, 1 = matte). <strong>Metalness</strong> switches between dielectric white highlights (0) and tinted metallic reflection (1).
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1">
+                  <span class="text-slate-400">Roughness (Glossy ↔ Matte):</span>
+                  <span id="roughVal08" class="text-teal-300">0.25</span>
+                </div>
+                <input id="roughSlider08" type="range" min="0" max="1" step="0.05" value="0.25" class="w-full" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1">
+                  <span class="text-slate-400">Metalness (Dielectric ↔ Metal):</span>
+                  <span id="metalVal08" class="text-teal-300">0.80</span>
+                </div>
+                <input id="metalSlider08" type="range" min="0" max="1" step="0.05" value="0.80" class="w-full" />
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <span class="font-mono text-xs text-slate-400">Output ColorSpace:</span>
+                <button id="btnColorSpace08" class="px-3 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-mono text-xs font-semibold cursor-pointer">
+                  SRGBColorSpace (Correct)
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <pre class="code-block text-xs text-cyan-200 leading-snug">renderer.outputColorSpace = THREE.SRGBColorSpace;
+albedoMap.colorSpace = THREE.SRGBColorSpace;
+// Metallic PBR requires an environment map!</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas08" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas08');
+            const sb = createSandbox(host, { fov: 44, cameraPos: [0, 2.2, 6.2], useEnvironment: true });
+            addCleanFloor(sb.scene, 12);
+
+            const pbrMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.25, metalness: 0.8 });
+            const dielectricMat = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, roughness: 0.25, metalness: 0.0 });
+
+            const sphereMain = new THREE.Mesh(new THREE.SphereGeometry(1.15, 48, 48), pbrMat);
+            sphereMain.position.set(-1.45, 1.35, 0);
+            sphereMain.castShadow = true;
+
+            const sphereRef = new THREE.Mesh(new THREE.SphereGeometry(1.15, 48, 48), dielectricMat);
+            sphereRef.position.set(1.45, 1.35, 0);
+            sphereRef.castShadow = true;
+
+            sb.scene.add(sphereMain, sphereRef);
+
+            document.getElementById('roughSlider08').addEventListener('input', (e) => {
+                const v = Number(e.target.value);
+                pbrMat.roughness = v;
+                dielectricMat.roughness = v;
+                document.getElementById('roughVal08').textContent = v.toFixed(2);
+            });
+
+            document.getElementById('metalSlider08').addEventListener('input', (e) => {
+                const v = Number(e.target.value);
+                pbrMat.metalness = v;
+                document.getElementById('metalVal08').textContent = v.toFixed(2);
+            });
+
+            let isSrgb = true;
+            document.getElementById('btnColorSpace08').addEventListener('click', (e) => {
+                isSrgb = !isSrgb;
+                sb.renderer.outputColorSpace = isSrgb ? THREE.SRGBColorSpace : THREE.LinearSRGBColorSpace;
+                pbrMat.needsUpdate = true;
+                dielectricMat.needsUpdate = true;
+                e.target.textContent = isSrgb ? 'SRGBColorSpace (Correct)' : 'LinearSRGB (Washed Out)';
+                e.target.className = isSrgb
+                    ? 'px-3 py-1.5 rounded-lg bg-teal-500 text-slate-950 font-mono text-xs font-semibold cursor-pointer'
+                    : 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-mono text-xs font-semibold cursor-pointer';
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 09: LIGHTING & SHADOW ACNE BIAS
+        // =========================================================================
+        function renderSlide09() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-2.5 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">ILLUMINATION &amp; DEPTH BUFFERS</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">Lighting &amp; Shadow Acne Bias</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Curved meshes that both cast and receive shadows suffer from self-shadowing striping (<strong>Shadow Acne</strong>) unless <code class="text-teal-300">shadow.bias</code> offsets depth precision.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+              <div class="grid grid-cols-3 gap-2">
+                <button id="btnHemi09" class="py-1.5 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer">Hemi: ON</button>
+                <button id="btnSun09" class="py-1.5 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer">Sun: ON</button>
+                <button id="btnPoint09" class="py-1.5 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer">Point: ON</button>
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1">
+                  <span class="text-slate-400">directionalLight.shadow.bias:</span>
+                  <span id="biasVal09" class="text-teal-300">-0.0005</span>
+                </div>
+                <input id="biasSlider09" type="range" min="-0.002" max="0.002" step="0.0001" value="-0.0005" class="w-full" />
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <pre class="code-block text-xs text-cyan-200 leading-snug">dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+dirLight.shadow.bias = -0.0005; // Fixes shadow acne</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas09" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas09');
+            const sb = createSandbox(host, { fov: 44, cameraPos: [3.8, 3.2, 4.8] });
+            addCleanFloor(sb.scene, 12);
+
+            const hemi = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.65);
+            const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+            sun.position.set(4, 6, 4);
+            sun.castShadow = true;
+            sun.shadow.mapSize.set(1024, 1024);
+            sun.shadow.bias = -0.0005;
+
+            const point = new THREE.PointLight(0x38bdf8, 6, 10);
+            point.position.set(-2.2, 2.2, 2.0);
+            sb.scene.add(hemi, sun, point);
+
+            const sphere = new THREE.Mesh(
+                new THREE.SphereGeometry(1.25, 48, 48),
+                new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.45 })
+            );
+            sphere.position.set(0, 1.35, 0);
+            sphere.castShadow = true;
+            sphere.receiveShadow = true;
+            sb.scene.add(sphere);
+
+            const toggleLight = (btnId, light, label) => {
+                document.getElementById(btnId).addEventListener('click', (e) => {
+                    light.visible = !light.visible;
+                    e.target.textContent = `${label}: ${light.visible ? 'ON' : 'OFF'}`;
+                    e.target.className = light.visible
+                        ? 'py-1.5 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer'
+                        : 'py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-400 cursor-pointer';
+                });
+            };
+            toggleLight('btnHemi09', hemi, 'Hemi');
+            toggleLight('btnSun09', sun, 'Sun');
+            toggleLight('btnPoint09', point, 'Point');
+
+            document.getElementById('biasSlider09').addEventListener('input', (e) => {
+                const v = Number(e.target.value);
+                sun.shadow.bias = v;
+                document.getElementById('biasVal09').textContent = v.toFixed(4);
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 10: Y-UP VS Z-UP & GROUP PIVOT HIERARCHY
+        // =========================================================================
+        function renderSlide10() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-2.5 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">SPATIAL MATH &amp; SCENE GRAPH</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">Y-Up vs. Z-Up &amp; Group Pivots</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Three.js uses <strong>Y-Up</strong> (CAD/Blender exports are often Z-Up). To articulate a robotic arm around a hinge instead of its center, parent the mesh inside a <code class="text-teal-300">THREE.Group</code> joint.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btnPivotGood10" class="py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer">Group Joint Pivot</button>
+                <button id="btnPivotBad10" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">Center-Origin Bug</button>
+              </div>
+              <button id="btnZup10" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 cursor-pointer">
+                Axis Orientation: WebGL Y-Up (Correct)
+              </button>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <pre class="code-block text-xs text-cyan-200 leading-snug">const jointPivot = new THREE.Group();
+armMesh.position.x = armLength / 2; // Offset from hinge
+jointPivot.add(armMesh);
+jointPivot.rotation.z = angle; // Rotates cleanly around joint</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas10" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas10');
+            const sb = createSandbox(host, { fov: 45, cameraPos: [0, 3.8, 6.8] });
+
+            sb.scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.0));
+            const dir = new THREE.DirectionalLight(0xffffff, 1.9);
+            dir.position.set(5, 8, 5);
+            sb.scene.add(dir);
+            addCleanFloor(sb.scene, 12);
+            sb.scene.add(new THREE.AxesHelper(2.0));
+
+            const rigRoot = new THREE.Group();
+            sb.scene.add(rigRoot);
+
+            const pedestal = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.45, 0.6, 1.5, 24),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
+            );
+            pedestal.position.y = 0.75;
+            rigRoot.add(pedestal);
+
+            const jointMarker = new THREE.Mesh(
+                new THREE.SphereGeometry(0.22, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+            );
+            jointMarker.position.set(0, 1.5, 0);
+            rigRoot.add(jointMarker);
+
+            const pivotGroup = new THREE.Group();
+            pivotGroup.position.set(0, 1.5, 0);
+            rigRoot.add(pivotGroup);
+
+            const armMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(2.4, 0.32, 0.32),
+                new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.3 })
+            );
+            armMesh.position.x = 1.2;
+            pivotGroup.add(armMesh);
+
+            let isZupBroken = false;
+
+            document.getElementById('btnPivotGood10').addEventListener('click', () => {
+                armMesh.position.x = 1.2;
+                armMesh.material.color.setHex(0x14b8a6);
+                document.getElementById('btnPivotGood10').className = 'py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer';
+                document.getElementById('btnPivotBad10').className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+            });
+
+            document.getElementById('btnPivotBad10').addEventListener('click', () => {
+                armMesh.position.x = 0;
+                armMesh.material.color.setHex(0xf43f5e);
+                document.getElementById('btnPivotBad10').className = 'py-2 rounded-lg bg-rose-500 text-white text-xs font-semibold cursor-pointer';
+                document.getElementById('btnPivotGood10').className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+            });
+
+            document.getElementById('btnZup10').addEventListener('click', (e) => {
+                isZupBroken = !isZupBroken;
+                rigRoot.rotation.x = isZupBroken ? Math.PI / 2 : 0;
+                e.target.textContent = isZupBroken
+                    ? 'Axis Orientation: Raw CAD Z-Up (Tipped 90°)'
+                    : 'Axis Orientation: WebGL Y-Up (Correct)';
+            });
+
+            sb.setOnFrame((_, elapsed) => {
+                pivotGroup.rotation.z = Math.sin(elapsed * 2.0) * 0.75;
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 11: LOADING .GLB ASSETS & BOX3 CALIBRATION
+        // =========================================================================
+        function renderSlide11() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-2.5 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">ASSET IMPORT PIPELINE</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">Loading .glb &amp; Box3 Calibration</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Raw AI-generated <code class="text-teal-300">.glb</code> files often arrive off-origin and oversized. Toggle each calibration step below to inspect its effect in 3D.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[11px] text-slate-400">CALIBRATION PIPELINE</span>
+                <button id="btnResetGlb11" class="font-mono text-[11px] text-amber-400 hover:underline cursor-pointer">Reset Raw .glb</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button id="btnCenter11" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer">
+                  1. Center Origin
+                </button>
+                <button id="btnScale11" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer">
+                  2. Fit to 2.0m
+                </button>
+                <button id="btnShadow11" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer">
+                  3. Cast Shadows
+                </button>
+              </div>
+              <div id="glbStatus11" class="font-mono text-[11px] text-rose-400 pt-0.5">
+                State: Raw Import (Off-Center • Oversized • Unshadowed)
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <pre class="code-block text-[11px] text-cyan-200 leading-snug overflow-x-auto">new GLTFLoader().load('/models/twin.glb', (gltf) =&gt; {
+  const model = gltf.scene;
+  const box = new THREE.Box3().setFromObject(model);
+  model.position.sub(box.getCenter(new THREE.Vector3())); // 1
+  model.scale.setScalar(2.0 / Math.max(...box.getSize(v).toArray())); // 2
+  model.traverse((n) =&gt; { if (n.isMesh) n.castShadow = true; }); // 3
+});</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas11" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas11');
+            const sb = createSandbox(host, { fov: 46, cameraPos: [5.5, 4.5, 6.8], enableShadows: true });
+
+            sb.scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.9));
+            const dir = new THREE.DirectionalLight(0xffffff, 2.0);
+            dir.position.set(5, 8, 5);
+            dir.castShadow = true;
+            dir.shadow.bias = -0.0005;
+            sb.scene.add(dir);
+            addCleanFloor(sb.scene, 12);
+            sb.scene.add(new THREE.AxesHelper(2.2));
+
+            const wrapper = new THREE.Group();
+            sb.scene.add(wrapper);
+
+            const rawModel = new THREE.Group();
+            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.35, metalness: 0.4 });
+            const capMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.5 });
+
+            const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.9, 1.1), bodyMat);
+            base.position.set(1.4, 0.95, -1.1);
+            const turret = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 0.8, 20), capMat);
+            turret.position.set(1.4, 1.8, -1.1);
+            const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.0, 16), bodyMat);
+            nozzle.rotation.z = Math.PI / 2;
+            nozzle.position.set(2.1, 1.8, -1.1);
+
+            rawModel.add(base, turret, nozzle);
+            wrapper.add(rawModel);
+
+            const rawBox = new THREE.Box3().setFromObject(rawModel);
+            const rawCenter = rawBox.getCenter(new THREE.Vector3());
+            const rawSize = rawBox.getSize(new THREE.Vector3());
+            const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z);
+
+            const boxHelper = new THREE.BoxHelper(wrapper, 0x38bdf8);
+            sb.scene.add(boxHelper);
+
+            let isCentered = false;
+            let isScaled = false;
+            let hasShadows = false;
+
+            const applyCalibration = () => {
+                wrapper.scale.setScalar(isScaled ? (2.0 / maxDim) : 1.75);
+                rawModel.position.copy(isCentered ? rawCenter.clone().negate() : new THREE.Vector3(0, 0, 0));
+
+                if (isCentered) {
+                    const halfH = (rawSize.y * wrapper.scale.y) / 2;
+                    wrapper.position.set(0, halfH, 0);
+                } else {
+                    wrapper.position.set(0, 0, 0);
+                }
+
+                rawModel.traverse((n) => {
+                    if (n.isMesh) {
+                        n.castShadow = hasShadows;
+                        n.receiveShadow = hasShadows;
+                    }
+                });
+
+                boxHelper.update();
+
+                const btnC = document.getElementById('btnCenter11');
+                const btnS = document.getElementById('btnScale11');
+                const btnSh = document.getElementById('btnShadow11');
+
+                btnC.className = isCentered
+                    ? 'py-2 px-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold transition cursor-pointer'
+                    : 'py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer';
+                btnS.className = isScaled
+                    ? 'py-2 px-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold transition cursor-pointer'
+                    : 'py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer';
+                btnSh.className = hasShadows
+                    ? 'py-2 px-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold transition cursor-pointer'
+                    : 'py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer';
+
+                const statusEl = document.getElementById('glbStatus11');
+                if (isCentered && isScaled && hasShadows) {
+                    statusEl.textContent = 'State: Calibrated (Origin Centered • 2.0m Fit • Shadows Active)';
+                    statusEl.className = 'font-mono text-[11px] text-emerald-400 pt-0.5';
+                } else {
+                    const issues = [];
+                    if (!isCentered) issues.push('Off-Center');
+                    if (!isScaled) issues.push('Oversized');
+                    if (!hasShadows) issues.push('Unshadowed');
+                    statusEl.textContent = `State: Pending (${issues.join(' • ')})`;
+                    statusEl.className = 'font-mono text-[11px] text-amber-400 pt-0.5';
+                }
+            };
+
+            applyCalibration();
+
+            document.getElementById('btnCenter11').addEventListener('click', () => { isCentered = !isCentered; applyCalibration(); });
+            document.getElementById('btnScale11').addEventListener('click', () => { isScaled = !isScaled; applyCalibration(); });
+            document.getElementById('btnShadow11').addEventListener('click', () => { hasShadows = !hasShadows; applyCalibration(); });
+            document.getElementById('btnResetGlb11').addEventListener('click', () => {
+                isCentered = false; isScaled = false; hasShadows = false;
+                applyCalibration();
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 12: ANIMATIONMIXER & STATE-DRIVEN TELEMETRY VISUALS
+        // =========================================================================
+        function renderSlide12() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-2.5 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">PREPARING FOR LIVE IOT STREAMS</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">AnimationMixer &amp; State-Driven Visuals</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Embedded GLTF animations are driven by <code class="text-teal-300">THREE.AnimationMixer</code> via <code class="text-sky-300">mixer.update(dt)</code>. Bind <code class="text-amber-300">timeScale</code> and <code class="text-rose-300">emissive</code> color to simulated sensor telemetry.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1">
+                  <span class="text-slate-400">Simulated Turbine Load / Temp:</span>
+                  <span id="tempVal12" class="text-teal-300">42°C (1,200 RPM)</span>
+                </div>
+                <input id="tempSlider12" type="range" min="25" max="100" value="42" class="w-full" />
+              </div>
+
+              <div class="flex items-center justify-between font-mono text-xs pt-1 border-t border-slate-800">
+                <span class="text-slate-400">Equipment Status:</span>
+                <span id="statusBadge12" class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300">NOMINAL</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <pre class="code-block text-xs text-cyan-200 leading-snug">const mixer = new THREE.AnimationMixer(gltf.scene);
+const action = mixer.clipAction(gltf.animations[0]).play();
+action.timeScale = telemetry.rpm / 1200;
+statusMat.emissive.setHex(telemetry.temp &gt; 80 ? 0xef4444 : 0x10b981);</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas12" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas12');
+            const sb = createSandbox(host, { fov: 45, cameraPos: [4.5, 3.6, 5.8] });
+
+            sb.scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.9));
+            const dir = new THREE.DirectionalLight(0xffffff, 2.0);
+            dir.position.set(5, 8, 5);
+            dir.castShadow = true;
+            sb.scene.add(dir);
+            addCleanFloor(sb.scene, 12);
+
+            const housing = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.95, 1.15, 1.4, 24),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.5 })
+            );
+            housing.position.y = 0.7;
+            housing.castShadow = true;
+            sb.scene.add(housing);
+
+            const beaconMat = new THREE.MeshStandardMaterial({
+                color: 0x10b981,
+                emissive: 0x10b981,
+                emissiveIntensity: 0.85,
+                roughness: 0.2
+            });
+            const beacon = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.08, 16, 48), beaconMat);
+            beacon.rotation.x = Math.PI / 2;
+            beacon.position.y = 1.35;
+            sb.scene.add(beacon);
+
+            const rotor = new THREE.Group();
+            rotor.position.y = 1.65;
+            for (let i = 0; i < 4; i++) {
+                const blade = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.6, 0.08, 0.32),
+                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.6 })
+                );
+                blade.rotation.y = (i * Math.PI) / 4;
+                blade.castShadow = true;
+                rotor.add(blade);
+            }
+            sb.scene.add(rotor);
+
+            const times = [0, 1, 2];
+            const q0 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0);
+            const q1 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+            const q2 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI * 2);
+            const track = new THREE.QuaternionKeyframeTrack('.quaternion', times, [
+                q0.x, q0.y, q0.z, q0.w,
+                q1.x, q1.y, q1.z, q1.w,
+                q2.x, q2.y, q2.z, q2.w,
+            ]);
+            const clip = new THREE.AnimationClip('Spin', 2, [track]);
+            const mixer = new THREE.AnimationMixer(rotor);
+            const action = mixer.clipAction(clip);
+            action.play();
+
+            document.getElementById('tempSlider12').addEventListener('input', (e) => {
+                const temp = Number(e.target.value);
+                const rpm = Math.round(600 + (temp - 25) * 32);
+                action.timeScale = 0.5 + (temp - 25) / 25;
+
+                document.getElementById('tempVal12').textContent = `${temp}°C (${rpm.toLocaleString()} RPM)`;
+                const badge = document.getElementById('statusBadge12');
+
+                if (temp >= 80) {
+                    beaconMat.color.setHex(0xef4444);
+                    beaconMat.emissive.setHex(0xef4444);
+                    badge.textContent = 'CRITICAL OVERHEAT';
+                    badge.className = 'px-2 py-0.5 rounded bg-rose-950 text-rose-300';
+                } else if (temp >= 62) {
+                    beaconMat.color.setHex(0xf59e0b);
+                    beaconMat.emissive.setHex(0xf59e0b);
+                    badge.textContent = 'WARNING LOAD';
+                    badge.className = 'px-2 py-0.5 rounded bg-amber-950 text-amber-300';
+                } else {
+                    beaconMat.color.setHex(0x10b981);
+                    beaconMat.emissive.setHex(0x10b981);
+                    badge.textContent = 'NOMINAL';
+                    badge.className = 'px-2 py-0.5 rounded bg-emerald-950 text-emerald-300';
+                }
+            });
+
+            sb.setOnFrame((dt) => {
+                mixer.update(dt);
+            });
+
+            return () => sb.dispose();
+        }
+
+        // =========================================================================
+        // SLIDE 13: RAYCASTING & ORBIT DRAG GUARD
+        // =========================================================================
+        function renderSlide13() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-3 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">SPATIAL INTERACTION</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">3D Raycasting &amp; Orbit Drag Guard</h2>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                Map screen pixels to <strong>Normalized Device Coordinates (NDC)</strong> <code class="text-teal-300">[-1, +1]</code>, cast a ray from the camera, and guard against camera orbit drags (<code class="text-amber-300">&lt; 5px</code>).
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+              <pre class="code-block text-xs text-slate-200 leading-snug">ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+raycaster.setFromCamera(ndc, camera);
+const hits = raycaster.intersectObjects(machines, true);
+if (hits.length &amp;&amp; dragPx &lt; 5) select(hits[0].object);</pre>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-2 font-mono text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Cursor NDC:</span>
+                <span id="ndcVal13" class="text-cyan-300">(0.00, 0.00)</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">&lt;5px Drag Guard:</span>
+                <span id="guardVal13" class="text-teal-400">READY (Click a block)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas13" class="canvas-host border border-slate-800 flex-1 min-h-0"></div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas13');
+            const sb = createSandbox(host, { fov: 46, cameraPos: [0, 4.2, 7.2] });
+
+            sb.scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.0));
+            const dir = new THREE.DirectionalLight(0xffffff, 1.8);
+            dir.position.set(5, 8, 6);
+            sb.scene.add(dir);
+            addCleanFloor(sb.scene, 12);
+
+            const blocks = [];
+            const names = ['Turbine-01', 'Valve-02', 'Sensor-03', 'Pump-04'];
+            [[-1.9, 0.75, -1.4], [1.9, 0.75, -1.4], [-1.9, 0.75, 1.4], [1.9, 0.75, 1.4]].forEach((p, i) => {
+                const m = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.25, 1.25, 1.25),
+                    new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.35 })
+                );
+                m.position.set(...p);
+                m.name = names[i];
+                sb.scene.add(m);
+                blocks.push(m);
+            });
+
+            const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -10)]);
+            const rayLine = new THREE.Line(rayGeo, new THREE.LineBasicMaterial({ color: 0xf43f5e }));
+            sb.scene.add(rayLine);
+
+            const hitDot = new THREE.Mesh(
+                new THREE.SphereGeometry(0.13, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+            );
+            hitDot.visible = false;
+            sb.scene.add(hitDot);
+
+            const raycaster = new THREE.Raycaster();
+            const ndc = new THREE.Vector2();
+            let downX = 0, downY = 0;
+            let selected = null;
+
+            const updateRay = (e) => {
+                const rect = host.getBoundingClientRect();
+                ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                document.getElementById('ndcVal13').textContent = `(${ndc.x.toFixed(2)}, ${ndc.y.toFixed(2)})`;
+
+                raycaster.setFromCamera(ndc, sb.getCamera());
+                const start = raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, 0.6);
+                const hits = raycaster.intersectObjects(blocks, false);
+                if (hits.length > 0) {
+                    rayGeo.setFromPoints([start, hits[0].point]);
+                    hitDot.position.copy(hits[0].point);
+                    hitDot.visible = true;
+                } else {
+                    rayGeo.setFromPoints([start, raycaster.ray.origin.clone().addScaledVector(raycaster.ray.direction, 16)]);
+                    hitDot.visible = false;
+                }
+            };
+
+            const onDown = (e) => { downX = e.clientX; downY = e.clientY; };
+            const onUp = (e) => {
+                const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+                const guardEl = document.getElementById('guardVal13');
+                if (dist >= 5) {
+                    guardEl.textContent = `BLOCKED DRAG (${Math.round(dist)}px ≥ 5px)`;
+                    guardEl.className = 'text-amber-400';
+                    return;
+                }
+                updateRay(e);
+                const hits = raycaster.intersectObjects(blocks, false);
+                if (hits.length > 0) {
+                    if (selected) selected.material.color.setHex(0x3b82f6);
+                    selected = hits[0].object;
+                    selected.material.color.setHex(0x14b8a6);
+                    guardEl.textContent = `SELECTED: ${selected.name} (${Math.round(dist)}px)`;
+                    guardEl.className = 'text-teal-400';
+                }
+            };
+
+            host.addEventListener('pointermove', updateRay);
+            host.addEventListener('pointerdown', onDown);
+            host.addEventListener('pointerup', onUp);
+
+            return () => {
+                host.removeEventListener('pointermove', updateRay);
+                host.removeEventListener('pointerdown', onDown);
+                host.removeEventListener('pointerup', onUp);
+                sb.dispose();
+            };
+        }
+
+        // =========================================================================
+        // SLIDE 14: SPATIAL HTML LABELS & LERP CAMERA FOCUS
+        // =========================================================================
+        function renderSlide14() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-5 flex flex-col justify-between gap-2.5 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">3D-TO-2D PROJECTION &amp; CAMERA TWEENING</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">Spatial UI Labels &amp; Lerp Focus</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                Project 3D world anchors into 2D screen space via <code class="text-teal-300">worldPos.project(camera)</code> to pin live HTML telemetry tags, and smoothly focus assets using <code class="text-sky-300">Vector3.lerp()</code>.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2">
+              <div class="font-mono text-[11px] text-slate-400">CAMERA FOCUS TARGET</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button id="btnFocusOverview14" class="py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer">Overview</button>
+                <button id="btnFocusChiller14" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">Chiller-A</button>
+                <button id="btnFocusBoiler14" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">Boiler-B</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+              <pre class="code-block text-xs text-cyan-200 leading-snug">// 1. Project 3D anchor to 2D CSS pixels
+const p = anchor.getWorldPosition(v).project(camera);
+tag.style.transform = \`translate(\${(p.x*.5+.5)*w}px, \${(-p.y*.5+.5)*h}px)\`;
+// 2. Smoothly glide camera target each frame
+controls.target.lerp(desiredTarget, 0.08);</pre>
+            </div>
+          </div>
+
+          <div class="col-span-7 flex flex-col min-h-0">
+            <div id="canvas14" class="canvas-host border border-slate-800 flex-1 min-h-0">
+              <div id="labelA14" class="pointer-events-none absolute top-0 left-0 -translate-x-1/2 -translate-y-full px-2.5 py-1 rounded-lg bg-slate-950/90 border border-teal-500/60 font-mono text-[11px] text-teal-300 shadow-lg whitespace-nowrap">
+                Chiller-A • 18.4°C
+              </div>
+              <div id="labelB14" class="pointer-events-none absolute top-0 left-0 -translate-x-1/2 -translate-y-full px-2.5 py-1 rounded-lg bg-slate-950/90 border border-amber-500/60 font-mono text-[11px] text-amber-300 shadow-lg whitespace-nowrap">
+                Boiler-B • 74.2°C
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas14');
+            const sb = createSandbox(host, { fov: 45, cameraPos: [0, 4.6, 7.6] });
+
+            sb.scene.add(new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.0));
+            const dir = new THREE.DirectionalLight(0xffffff, 1.9);
+            dir.position.set(5, 8, 5);
+            dir.castShadow = true;
+            sb.scene.add(dir);
+            addCleanFloor(sb.scene, 12);
+
+            const unitA = new THREE.Mesh(
+                new THREE.BoxGeometry(1.6, 1.6, 1.6),
+                new THREE.MeshStandardMaterial({ color: 0x14b8a6, roughness: 0.35 })
+            );
+            unitA.position.set(-2.2, 0.8, 0);
+            unitA.castShadow = true;
+
+            const unitB = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.85, 0.85, 2.0, 24),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 })
+            );
+            unitB.position.set(2.2, 1.0, 0);
+            unitB.castShadow = true;
+            sb.scene.add(unitA, unitB);
+
+            const anchorA = new THREE.Object3D();
+            anchorA.position.set(0, 1.05, 0);
+            unitA.add(anchorA);
+
+            const anchorB = new THREE.Object3D();
+            anchorB.position.set(0, 1.25, 0);
+            unitB.add(anchorB);
+
+            const desiredTarget = new THREE.Vector3(0, 0.8, 0);
+            const desiredCamPos = new THREE.Vector3(0, 4.6, 7.6);
+            let isTweening = false;
+
+            const setFocus = (target, camPos, activeBtnId) => {
+                desiredTarget.copy(target);
+                desiredCamPos.copy(camPos);
+                isTweening = true;
+                ['btnFocusOverview14', 'btnFocusChiller14', 'btnFocusBoiler14'].forEach((id) => {
+                    document.getElementById(id).className = id === activeBtnId
+                        ? 'py-2 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer'
+                        : 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+                });
+            };
+
+            document.getElementById('btnFocusOverview14').addEventListener('click', () => {
+                setFocus(new THREE.Vector3(0, 0.8, 0), new THREE.Vector3(0, 4.6, 7.6), 'btnFocusOverview14');
+            });
+            document.getElementById('btnFocusChiller14').addEventListener('click', () => {
+                setFocus(new THREE.Vector3(-2.2, 0.9, 0), new THREE.Vector3(-2.2, 2.5, 4.0), 'btnFocusChiller14');
+            });
+            document.getElementById('btnFocusBoiler14').addEventListener('click', () => {
+                setFocus(new THREE.Vector3(2.2, 1.0, 0), new THREE.Vector3(2.2, 2.7, 4.0), 'btnFocusBoiler14');
+            });
+
+            const stopTweenOnDrag = () => { isTweening = false; };
+            sb.controls.addEventListener('start', stopTweenOnDrag);
+
+            const labelA = document.getElementById('labelA14');
+            const labelB = document.getElementById('labelB14');
+            const projVec = new THREE.Vector3();
+
+            const updateTag = (anchor, el, cw, ch) => {
+                anchor.getWorldPosition(projVec).project(sb.getCamera());
+                if (projVec.z > 1) {
+                    el.style.display = 'none';
+                    return;
+                }
+                el.style.display = 'block';
+                const sx = (projVec.x * 0.5 + 0.5) * cw;
+                const sy = (-projVec.y * 0.5 + 0.5) * ch;
+                el.style.left = `${sx}px`;
+                el.style.top = `${sy}px`;
+            };
+
+            sb.setOnFrame(() => {
+                if (isTweening) {
+                    sb.controls.target.lerp(desiredTarget, 0.08);
+                    sb.getCamera().position.lerp(desiredCamPos, 0.08);
+                    if (sb.getCamera().position.distanceTo(desiredCamPos) < 0.03) {
+                        isTweening = false;
+                    }
+                }
+                updateTag(anchorA, labelA, host.clientWidth, host.clientHeight);
+                updateTag(anchorB, labelB, host.clientWidth, host.clientHeight);
+            });
+
+            return () => {
+                sb.controls.removeEventListener('start', stopTweenOnDrag);
+                sb.dispose();
+            };
+        }
+
+        // =========================================================================
+        // SLIDE 15: HANDS-ON LAB 03 ASSIGNMENT BRIEF
+        // =========================================================================
+        function renderSlide15() {
+            const tasks = [
+                {
+                    num: '01',
+                    title: 'Renderer & Lighting Setup',
+                    desc: 'Configure WebGLRenderer with ACESFilmicToneMapping, SRGBColorSpace, PCFSoftShadowMap, RoomEnvironment IBL, and responsive window resize.'
+                },
+                {
+                    num: '02',
+                    title: 'Load, Calibrate & Articulate .glb',
+                    desc: 'Import your Week 2 AI 3D asset with GLTFLoader, center & fit to 2.0m via Box3, and animate a mechanical sub-part using a THREE.Group joint.'
+                },
+                {
+                    num: '03',
+                    title: 'Dual Camera & Telemetry Overlay',
+                    desc: 'Support Perspective Orbit + Isometric Orthographic camera toggle, plus a 3D-projected HTML status label and lerp camera focus.'
+                },
+                {
+                    num: '04',
+                    title: 'Raycasting & AI Code Audit Log',
+                    desc: 'Implement <5px drag-guarded raycast picking to inspect parts, and submit a short README note documenting bugs you caught & fixed from AI output.'
+                }
+            ];
+
+            stage.innerHTML = `
+        <div class="w-full h-full flex flex-col justify-between py-1">
+          <div class="flex items-end justify-between">
+            <div>
+              <div class="inline-block font-mono text-xs px-2.5 py-1 rounded bg-teal-500/15 border border-teal-500/30 text-teal-300 mb-2">
+                HANDS-ON LAB 03 ASSIGNMENT
+              </div>
+              <h2 class="font-display text-3xl font-bold text-white">Build Your Interactive Web 3D Digital Twin</h2>
+            </div>
+            <div class="text-right font-mono text-xs text-slate-400">
+              <div>Course: <span class="text-teal-300">010123219 Digital Twin and AI</span></div>
+              <div>Stack: <span class="text-slate-200">Vite + Vanilla JS / React + Three.js</span></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 my-auto">
+            ${tasks.map((t) => `
+              <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center font-mono text-sm font-bold text-teal-300 shrink-0">
+                  ${t.num}
+                </div>
+                <div>
+                  <h3 class="font-display font-bold text-base text-white mb-1">${t.title}</h3>
+                  <p class="text-xs text-slate-300 leading-relaxed">${t.desc}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 font-mono text-xs text-slate-300 flex items-center justify-between">
+            <span>Deliverable: GitHub Repository + Live Demo URL + AI Code Audit Notes</span>
+            <span class="text-teal-400 font-semibold">Next Slide: Live Lab 03 Working Reference →</span>
+          </div>
+        </div>
+      `;
+            return null;
+        }
+
+        // =========================================================================
+        // SLIDE 16: LIVE LAB 03 WORKING REFERENCE DEMO
+        // =========================================================================
+        function renderSlide16() {
+            stage.innerHTML = `
+        <div class="w-full h-full grid grid-cols-12 gap-6 items-stretch overflow-hidden">
+          <div class="col-span-4 flex flex-col justify-between gap-2 min-h-0">
+            <div>
+              <div class="font-mono text-xs text-teal-400">REFERENCE PROTOTYPE</div>
+              <h2 class="font-display text-2xl font-bold text-white mt-0.5">Complete Lab 03 Demo</h2>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                All 4 Lab 03 requirements combined: IBL lighting, <code class="text-teal-300">Box3</code>-calibrated twin assembly, Perspective/Isometric camera, drag-guarded raycasting, and live telemetry HUD.
+              </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5">
+              <div>
+                <div class="font-mono text-[11px] text-slate-400 mb-1">1. CAMERA MODE</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btnDemoPersp16" class="py-1.5 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer">Perspective</button>
+                  <button id="btnDemoIso16" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">Isometric</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="font-mono text-[11px] text-slate-400 mb-1">2. LERP CAMERA FOCUS</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button id="btnDemoAll16" class="py-1.5 rounded-lg bg-teal-500/20 border border-teal-500/50 text-teal-300 text-xs font-semibold cursor-pointer">All</button>
+                  <button id="btnDemoTurb16" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">Turbine</button>
+                  <button id="btnDemoTank16" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">Tank</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-[11px] mb-1">
+                  <span class="text-slate-400">3. TELEMETRY LOAD:</span>
+                  <span id="demoTempVal16" class="text-teal-300">48°C • 1,450 RPM</span>
+                </div>
+                <input id="demoTemp16" type="range" min="30" max="95" value="48" class="w-full" />
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 font-mono text-xs space-y-1">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Selected Part:</span>
+                <span id="demoSelVal16" class="text-teal-300 font-semibold">Click any part</span>
+              </div>
+              <div id="demoSelMeta16" class="text-[11px] text-slate-400">
+                Hint: Click a 3D component (drag &lt;5px) to inspect
+              </div>
+            </div>
+          </div>
+
+          <div class="col-span-8 flex flex-col min-h-0">
+            <div id="canvas16" class="canvas-host border border-slate-800 flex-1 min-h-0">
+              <div id="demoTagTurb16" class="pointer-events-none absolute top-0 left-0 -translate-x-1/2 -translate-y-full px-2.5 py-1 rounded-lg bg-slate-950/90 border border-teal-500/60 font-mono text-[11px] text-teal-300 shadow-lg whitespace-nowrap">
+                Turbine-01 • 48°C
+              </div>
+              <div id="demoTagTank16" class="pointer-events-none absolute top-0 left-0 -translate-x-1/2 -translate-y-full px-2.5 py-1 rounded-lg bg-slate-950/90 border border-sky-500/60 font-mono text-[11px] text-sky-300 shadow-lg whitespace-nowrap">
+                Coolant-Tank • 92%
+              </div>
+              <div class="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-slate-950/80 border border-slate-800 font-mono text-[11px] text-slate-400">
+                Lab 03 Reference • Orbit + Raycast + Spatial UI
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+            const host = document.getElementById('canvas16');
+            const sb = createSandbox(host, {
+                fov: 45,
+                cameraPos: [4.8, 3.8, 6.2],
+                enableShadows: true,
+                useEnvironment: true
+            });
+
+            const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.7);
+            const sun = new THREE.DirectionalLight(0xffffff, 2.1);
+            sun.position.set(5, 8, 5);
+            sun.castShadow = true;
+            sun.shadow.mapSize.set(1024, 1024);
+            sun.shadow.bias = -0.0005;
+            sb.scene.add(hemi, sun);
+            addCleanFloor(sb.scene, 14);
+
+            const station = new THREE.Group();
+            sb.scene.add(station);
+
+            const pickables = [];
+            const registerPart = (mesh, name, meta, baseHex) => {
+                mesh.name = name;
+                mesh.userData.meta = meta;
+                mesh.userData.baseHex = baseHex;
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                pickables.push(mesh);
+            };
+
+            const skid = new THREE.Mesh(
+                new THREE.BoxGeometry(4.4, 0.22, 2.2),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.5 })
+            );
+            skid.position.y = 0.11;
+            registerPart(skid, 'Base-Skid-01', 'Structural Steel Frame • Vibration: 0.12 mm/s', 0x1e293b);
+            station.add(skid);
+
+            const turbineBody = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.68, 0.82, 1.35, 28),
+                new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.3, metalness: 0.65 })
+            );
+            turbineBody.position.set(-1.15, 0.89, 0);
+            registerPart(turbineBody, 'Turbine-Core-01', 'Main Drive Motor • Efficiency: 96.4%', 0x0f766e);
+            station.add(turbineBody);
+
+            const statusRingMat = new THREE.MeshStandardMaterial({
+                color: 0x10b981,
+                emissive: 0x10b981,
+                emissiveIntensity: 0.9,
+                roughness: 0.2
+            });
+            const statusRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 16, 48), statusRingMat);
+            statusRing.rotation.x = Math.PI / 2;
+            statusRing.position.set(-1.15, 1.52, 0);
+            station.add(statusRing);
+
+            const rotorJoint = new THREE.Group();
+            rotorJoint.position.set(-1.15, 1.72, 0);
+            station.add(rotorJoint);
+
+            for (let i = 0; i < 4; i++) {
+                const blade = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.9, 0.06, 0.24),
+                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.7 })
+                );
+                blade.rotation.y = (i * Math.PI) / 4;
+                registerPart(blade, `Rotor-Blade-0${i + 1}`, 'Carbon Composite Impeller • Balanced', 0x38bdf8);
+                rotorJoint.add(blade);
+            }
+
+            const tank = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.62, 0.62, 1.65, 28),
+                new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.25, metalness: 0.55 })
+            );
+            tank.position.set(1.15, 1.04, 0);
+            registerPart(tank, 'Coolant-Tank-02', 'Closed-Loop Reservoir • Pressure: 2.4 bar', 0x0284c7);
+            station.add(tank);
+
+            const pipe = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.11, 0.11, 1.7, 16),
+                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.85 })
+            );
+            pipe.rotation.z = Math.PI / 2;
+            pipe.position.set(0, 1.15, 0);
+            registerPart(pipe, 'Manifold-Pipe-03', 'Thermal Exchange Line • Flow: 42 L/min', 0x94a3b8);
+            station.add(pipe);
+
+            const anchorTurb = new THREE.Object3D();
+            anchorTurb.position.set(-1.15, 2.15, 0);
+            station.add(anchorTurb);
+
+            const anchorTank = new THREE.Object3D();
+            anchorTank.position.set(1.15, 2.15, 0);
+            station.add(anchorTank);
+
+            const perspCam = sb.getCamera();
+            const orthoCam = new THREE.OrthographicCamera(-4, 4, 4, -4, 0.1, 100);
+            orthoCam.userData.orthoSize = 3.2;
+            let isIso = false;
+
+            document.getElementById('btnDemoPersp16').addEventListener('click', () => {
+                isIso = false;
+                perspCam.position.set(4.8, 3.8, 6.2);
+                sb.controls.target.set(0, 0.9, 0);
+                sb.setCamera(perspCam);
+                document.getElementById('btnDemoPersp16').className = 'py-1.5 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer';
+                document.getElementById('btnDemoIso16').className = 'py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+            });
+
+            document.getElementById('btnDemoIso16').addEventListener('click', () => {
+                isIso = true;
+                const d = 8;
+                const elev = Math.atan(1 / Math.SQRT2);
+                const azim = Math.PI / 4;
+                orthoCam.position.set(
+                    d * Math.cos(elev) * Math.sin(azim),
+                    d * Math.sin(elev),
+                    d * Math.cos(elev) * Math.cos(azim)
+                );
+                sb.controls.target.set(0, 0.9, 0);
+                sb.setCamera(orthoCam);
+                document.getElementById('btnDemoIso16').className = 'py-1.5 rounded-lg bg-teal-500 text-slate-950 text-xs font-semibold cursor-pointer';
+                document.getElementById('btnDemoPersp16').className = 'py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer';
+            });
+
+            const desiredTarget = new THREE.Vector3(0, 0.9, 0);
+            const desiredCamPos = new THREE.Vector3(4.8, 3.8, 6.2);
+            let isTweening = false;
+
+            const focusStation = (tVec, cVec, activeId) => {
+                desiredTarget.copy(tVec);
+                desiredCamPos.copy(cVec);
+                isTweening = true;
+                ['btnDemoAll16', 'btnDemoTurb16', 'btnDemoTank16'].forEach((id) => {
+                    document.getElementById(id).className = id === activeId
+                        ? 'py-1.5 rounded-lg bg-teal-500/20 border border-teal-500/50 text-teal-300 text-xs font-semibold cursor-pointer'
+                        : 'py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold cursor-pointer';
+                });
+            };
+
+            document.getElementById('btnDemoAll16').addEventListener('click', () => {
+                focusStation(new THREE.Vector3(0, 0.9, 0), new THREE.Vector3(4.8, 3.8, 6.2), 'btnDemoAll16');
+            });
+            document.getElementById('btnDemoTurb16').addEventListener('click', () => {
+                focusStation(new THREE.Vector3(-1.15, 1.1, 0), new THREE.Vector3(-1.15, 2.6, 3.6), 'btnDemoTurb16');
+            });
+            document.getElementById('btnDemoTank16').addEventListener('click', () => {
+                focusStation(new THREE.Vector3(1.15, 1.0, 0), new THREE.Vector3(1.15, 2.5, 3.6), 'btnDemoTank16');
+            });
+
+            const cancelTween = () => { isTweening = false; };
+            sb.controls.addEventListener('start', cancelTween);
+
+            let spinSpeed = 2.2;
+            const tagTurb = document.getElementById('demoTagTurb16');
+            const tagTank = document.getElementById('demoTagTank16');
+
+            document.getElementById('demoTemp16').addEventListener('input', (e) => {
+                const temp = Number(e.target.value);
+                const rpm = Math.round(800 + (temp - 30) * 35);
+                spinSpeed = 1.2 + (temp - 30) / 14;
+                document.getElementById('demoTempVal16').textContent = `${temp}°C • ${rpm.toLocaleString()} RPM`;
+                tagTurb.textContent = `Turbine-01 • ${temp}°C`;
+
+                if (temp >= 80) {
+                    statusRingMat.color.setHex(0xef4444);
+                    statusRingMat.emissive.setHex(0xef4444);
+                    tagTurb.className = 'pointer-events-none absolute top-0 left-0 -translate-x-1/2 -translate-y-full px-2.5 py-1 rounded-lg bg-rose-950/95 border border-rose-500 font-mono text-[11px] text-rose-200 shadow-lg whitespace-nowrap';
+                } else if (temp >= 65) {
+                    statusRingMat.color.setHex(0xf59e0b);
+                    statusRingMat.emissive.setHex(0xf59e0b);
+                    tagTurb.className = 'pointer-events-none absolute top-0 left-0 -translate-x-1/2 -translate-y-full px-2.5 py-1 rounded-lg bg-amber-950/95 border border-amber-500 font-mono text-[11px] text-amber-200 shadow-lg whitespace-nowrap';
+                } else {
+                    statusRingMat.color.setHex(0x10b981);
+                    statusRingMat.emissive.setHex(0x10b981);
+                    tagTurb.className = 'pointer-events-none absolute top-0 left-0 -translate-x-1/2 -translate-y-full px-2.5 py-1 rounded-lg bg-slate-950/90 border border-teal-500/60 font-mono text-[11px] text-teal-300 shadow-lg whitespace-nowrap';
+                }
+            });
+
+            const raycaster = new THREE.Raycaster();
+            const ndc = new THREE.Vector2();
+            let downX = 0, downY = 0;
+            let selectedMesh = null;
+
+            const onDown = (e) => { downX = e.clientX; downY = e.clientY; };
+            const onUp = (e) => {
+                if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 5) return;
+                const rect = host.getBoundingClientRect();
+                ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(ndc, sb.getCamera());
+                const hits = raycaster.intersectObjects(pickables, false);
+                if (hits.length > 0) {
+                    if (selectedMesh) {
+                        selectedMesh.material.color.setHex(selectedMesh.userData.baseHex);
+                    }
+                    selectedMesh = hits[0].object;
+                    selectedMesh.material.color.setHex(0xfbbf24);
+                    document.getElementById('demoSelVal16').textContent = selectedMesh.name;
+                    document.getElementById('demoSelMeta16').textContent = selectedMesh.userData.meta;
+                }
+            };
+
+            host.addEventListener('pointerdown', onDown);
+            host.addEventListener('pointerup', onUp);
+
+            const projVec = new THREE.Vector3();
+            const projectLabel = (anchor, el, cw, ch) => {
+                anchor.getWorldPosition(projVec).project(sb.getCamera());
+                if (projVec.z > 1) {
+                    el.style.display = 'none';
+                    return;
+                }
+                el.style.display = 'block';
+                el.style.left = `${(projVec.x * 0.5 + 0.5) * cw}px`;
+                el.style.top = `${(-projVec.y * 0.5 + 0.5) * ch}px`;
+            };
+
+            sb.setOnFrame((dt) => {
+                rotorJoint.rotation.y += dt * spinSpeed;
+                if (isTweening && !isIso) {
+                    sb.controls.target.lerp(desiredTarget, 0.08);
+                    sb.getCamera().position.lerp(desiredCamPos, 0.08);
+                    if (sb.getCamera().position.distanceTo(desiredCamPos) < 0.03) {
+                        isTweening = false;
+                    }
+                }
+                projectLabel(anchorTurb, tagTurb, host.clientWidth, host.clientHeight);
+                projectLabel(anchorTank, tagTank, host.clientWidth, host.clientHeight);
+            });
+
+            return () => {
+                sb.controls.removeEventListener('start', cancelTween);
+                host.removeEventListener('pointerdown', onDown);
+                host.removeEventListener('pointerup', onUp);
+                sb.dispose();
+            };
+        }
+
+        // =========================================================================
+        // SLIDE NAVIGATION CONTROLLER
+        // =========================================================================
+        const RENDERERS = [
+            renderSlide01, renderSlide02, renderSlide03, renderSlide04,
+            renderSlide05, renderSlide06, renderSlide07, renderSlide08,
+            renderSlide09, renderSlide10, renderSlide11, renderSlide12,
+            renderSlide13, renderSlide14, renderSlide15, renderSlide16
+        ];
+
+        function buildDrawer() {
+            drawerList.innerHTML = SLIDES.map((s, idx) => `
+        <button data-jump="${idx}" class="drawer-item w-full text-left px-3 py-2.5 rounded-lg text-xs transition flex items-center gap-2.5 cursor-pointer ${idx === currentSlideIndex ? 'bg-teal-950/80 border border-teal-700/60 text-teal-300 font-semibold' : 'text-slate-300 hover:bg-slate-800'}">
+          <span class="font-mono text-[11px] text-slate-500 w-5">${String(idx + 1).padStart(2, '0')}</span>
+          <span class="truncate">${s.title}</span>
+        </button>
+      `).join('');
+
+            drawerList.querySelectorAll('.drawer-item').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    goToSlide(Number(btn.dataset.jump));
+                    closeDrawer();
+                });
+            });
+        }
+
+        function openDrawer() {
+            buildDrawer();
+            slideDrawer.classList.remove('-translate-x-full');
+            drawerBackdrop.classList.remove('hidden');
+        }
+
+        function closeDrawer() {
+            slideDrawer.classList.add('-translate-x-full');
+            drawerBackdrop.classList.add('hidden');
+        }
+
+        function goToSlide(index) {
+            const clamped = Math.max(0, Math.min(SLIDES.length - 1, index));
+            if (activeCleanup) {
+                activeCleanup();
+                activeCleanup = null;
+            }
+
+            currentSlideIndex = clamped;
+            const meta = SLIDES[currentSlideIndex];
+
+            headerModuleTitle.textContent = meta.tag;
+            slideCounter.textContent = `${String(currentSlideIndex + 1).padStart(2, '0')} / ${SLIDES.length}`;
+            progressBar.style.width = `${((currentSlideIndex + 1) / SLIDES.length) * 100}%`;
+
+            btnPrev.disabled = currentSlideIndex === 0;
+            btnNext.disabled = currentSlideIndex === SLIDES.length - 1;
+
+            activeCleanup = RENDERERS[currentSlideIndex]() || null;
+        }
+
+        btnPrev.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+        btnNext.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+        document.getElementById('btnToggleDrawer').addEventListener('click', openDrawer);
+        document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+        drawerBackdrop.addEventListener('click', closeDrawer);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.key === 'ArrowRight' || e.key === 'PageDown') goToSlide(currentSlideIndex + 1);
+            else if (e.key === 'ArrowLeft' || e.key === 'PageUp') goToSlide(currentSlideIndex - 1);
+            else if (e.key === 'm' || e.key === 'M') {
+                if (slideDrawer.classList.contains('-translate-x-full')) openDrawer();
+                else closeDrawer();
+            } else if (e.key === 'Escape') closeDrawer();
+        });
+
+        goToSlide(0);
+    </script>
+</body>
+
+</html>

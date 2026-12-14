@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>010123219 : Selected Topic in Computer Engineering III — Digital Twin and AI</title>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <!-- Font Awesome 6 for crisp engineering icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ==========================================================================
+       THEME TOKENS (DARK / LIGHT MODE)
+       ========================================================================== */
+        :root[data-theme="dark"] {
+            --bg-app: #060b16;
+            --bg-slide: #0b1222;
+            --bg-surface: #111c33;
+            --bg-surface-alt: #162442;
+            --border-subtle: rgba(148, 163, 184, 0.18);
+            --border-strong: rgba(56, 189, 248, 0.45);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-teal: #2dd4bf;
+            --accent-cyan: #38bdf8;
+            --accent-orange: #fb923c;
+            --accent-amber: #fbbf24;
+            --accent-rose: #fb7185;
+            --accent-emerald: #34d399;
+            --accent-violet: #a78bfa;
+            --pill-bg: rgba(45, 212, 191, 0.14);
+            --pill-text: #2dd4bf;
+            --shadow-stage: 0 28px 80px rgba(0, 0, 0, 0.65);
+            --grid-line: rgba(148, 163, 184, 0.06);
+        }
+
+        :root[data-theme="light"] {
+            --bg-app: #e2e8f0;
+            --bg-slide: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: #f1f5f9;
+            --border-subtle: rgba(15, 23, 42, 0.12);
+            --border-strong: rgba(15, 118, 110, 0.45);
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --accent-teal: #0f766e;
+            --accent-cyan: #0284c7;
+            --accent-orange: #ea580c;
+            --accent-amber: #d97706;
+            --accent-rose: #e11d48;
+            --accent-emerald: #059669;
+            --accent-violet: #7c3aed;
+            --pill-bg: rgba(15, 118, 110, 0.1);
+            --pill-text: #0f766e;
+            --shadow-stage: 0 24px 64px rgba(15, 23, 42, 0.16);
+            --grid-line: rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            user-select: none;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ==========================================================================
+       16:9 RESPONSIVE STAGE CONTAINER
+       ========================================================================== */
+        #viewport {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 16px 72px 16px;
+            position: relative;
+        }
+
+        #stage-wrapper {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            transform-origin: center center;
+            box-shadow: var(--shadow-stage);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-slide);
+        }
+
+        /* Subtle technical blueprint grid overlay */
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1280px;
+            height: 720px;
+            padding: 48px 60px;
+            background-color: var(--bg-slide);
+            background-image:
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            background-size: 40px 40px;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(28px);
+            transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+            z-index: 2;
+        }
+
+        .slide.prev-exit {
+            opacity: 0;
+            transform: translateX(-28px);
+        }
+
+        /* Reusable themed cards & typography */
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .card-alt {
+            background-color: var(--bg-surface-alt);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+        }
+
+        .slide-kicker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-teal);
+            margin-bottom: 6px;
+        }
+
+        .slide-title {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.15;
+            margin-bottom: 22px;
+        }
+
+        .text-sec {
+            color: var(--text-secondary);
+        }
+
+        .text-mut {
+            color: var(--text-muted);
+        }
+
+        .text-teal {
+            color: var(--accent-teal);
+        }
+
+        .text-cyan {
+            color: var(--accent-cyan);
+        }
+
+        .text-orange {
+            color: var(--accent-orange);
+        }
+
+        .text-emerald {
+            color: var(--accent-emerald);
+        }
+
+        .text-rose {
+            color: var(--accent-rose);
+        }
+
+        .text-violet {
+            color: var(--accent-violet);
+        }
+
+        /* ==========================================================================
+       BOTTOM CONTROL BAR
+       ========================================================================== */
+        #control-bar {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 50px;
+            padding: 0 16px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+            z-index: 50;
+            backdrop-filter: blur(12px);
+        }
+
+        .ctrl-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px;
+            border: 1px solid var(--border-subtle);
+            background: transparent;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 14px;
+        }
+
+        .ctrl-btn:hover {
+            background-color: var(--pill-bg);
+            border-color: var(--accent-teal);
+            color: var(--accent-teal);
+        }
+
+        .section-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            background-color: var(--pill-bg);
+            color: var(--pill-text);
+            white-space: nowrap;
+        }
+
+        #progress-track {
+            width: 220px;
+            height: 8px;
+            background-color: var(--bg-surface-alt);
+            border-radius: 9999px;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid var(--border-subtle);
+        }
+
+        #progress-fill {
+            height: 100%;
+            width: 4.76%;
+            background: linear-gradient(90deg, var(--accent-teal), var(--accent-cyan));
+            border-radius: 9999px;
+            transition: width 0.25s ease;
+        }
+
+        /* ==========================================================================
+       SLIDE OVERVIEW MODAL
+       ========================================================================== */
+        #overview-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.84);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            padding: 32px 48px;
+            overflow-y: auto;
+        }
+
+        #overview-modal.open {
+            display: flex;
+        }
+
+        .overview-item {
+            background-color: var(--bg-surface);
+            border: 2px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            text-align: left;
+        }
+
+        .overview-item:hover,
+        .overview-item.current {
+            border-color: var(--accent-teal);
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================================================
+       SVG ANIMATIONS (FLOWING DATA & PULSE)
+       ========================================================================== */
+        @keyframes dashFlow {
+            to {
+                stroke-dashoffset: -28;
+            }
+        }
+
+        @keyframes dashFlowReverse {
+            to {
+                stroke-dashoffset: 28;
+            }
+        }
+
+        @keyframes pulseSoft {
+
+            0%,
+            100% {
+                opacity: 0.55;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes floatSlow {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .flow-right {
+            stroke-dasharray: 8 6;
+            animation: dashFlow 1.1s linear infinite;
+        }
+
+        .flow-left {
+            stroke-dasharray: 8 6;
+            animation: dashFlowReverse 1.1s linear infinite;
+        }
+
+        .pulse-node {
+            animation: pulseSoft 2.2s ease-in-out infinite;
+        }
+
+        .float-slow {
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+
+        /* Interactive layer & stepper states */
+        .layer-box {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .layer-box.active-layer {
+            border-color: var(--accent-teal) !important;
+            box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.25);
+            transform: translateX(4px);
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mode-btn.active {
+            background-color: var(--accent-teal);
+            color: #04131c;
+            border-color: var(--accent-teal);
+        }
+
+        .maturity-step {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .maturity-step.active-step {
+            border-color: var(--accent-orange) !important;
+            background-color: var(--bg-surface-alt);
+            transform: translateY(-4px);
+        }
+
+        /* ==========================================================================
+       PRINT / PDF EXPORT SUPPORT
+       ========================================================================== */
+        @media print {
+            @page {
+                size: 1280px 720px landscape;
+                margin: 0;
+            }
+
+            html,
+            body {
+                overflow: visible !important;
+                height: auto !important;
+                background: #ffffff !important;
+            }
+
+            #control-bar,
+            #overview-modal {
+                display: none !important;
+            }
+
+            #viewport {
+                display: block !important;
+                padding: 0 !important;
+                width: auto !important;
+                height: auto !important;
+            }
+
+            #stage-wrapper {
+                transform: none !important;
+                width: 1280px !important;
+                height: auto !important;
+                box-shadow: none !important;
+                border: none !important;
+                overflow: visible !important;
+            }
+
+            .slide {
+                position: relative !important;
+                opacity: 1 !important;
+                transform: none !important;
+                pointer-events: auto !important;
+                page-break-after: always;
+                break-after: page;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- MAIN 16:9 PRESENTATION VIEWPORT -->
+    <div id="viewport">
+        <div id="stage-wrapper">
+
+            <!-- ====================================================================
+           SLIDE 1: TITLE SLIDE
+           ==================================================================== -->
+            <section class="slide active" data-section="SYLLABUS" data-title="Title Slide">
+                <!-- Subtle Animated Geometric 3D Wireframe / Telemetry Grid SVG -->
+                <svg class="absolute right-0 top-0 h-full w-[580px] opacity-80 pointer-events-none"
+                    viewBox="0 0 580 720" fill="none">
+                    <defs>
+                        <linearGradient id="titleGrad1" x1="0" y1="0" x2="580" y2="720" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.35" />
+                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.05" />
+                        </linearGradient>
+                    </defs>
+                    <!-- Isometric 3D Wireframe Cube -->
+                    <g class="float-slow" transform="translate(150, 140)">
+                        <polygon points="180,40 340,120 180,200 20,120" fill="url(#titleGrad1)" stroke="#2dd4bf"
+                            stroke-width="1.8" />
+                        <polygon points="20,120 180,200 180,380 20,300" fill="rgba(56,189,248,0.06)" stroke="#38bdf8"
+                            stroke-width="1.5" />
+                        <polygon points="340,120 180,200 180,380 340,300" fill="rgba(45,212,191,0.08)" stroke="#2dd4bf"
+                            stroke-width="1.5" />
+                        <!-- Inner Digital Twin Wireframe -->
+                        <polygon points="180,95 270,140 180,185 90,140" fill="none" stroke="#fb923c" stroke-width="1.5"
+                            stroke-dasharray="5 4" />
+                        <line x1="180" y1="185" x2="180" y2="310" stroke="#fb923c" stroke-width="1.5"
+                            stroke-dasharray="5 4" />
+                        <line x1="90" y1="140" x2="90" y2="265" stroke="#fb923c" stroke-width="1.2"
+                            stroke-dasharray="4 4" />
+                        <line x1="270" y1="140" x2="270" y2="265" stroke="#fb923c" stroke-width="1.2"
+                            stroke-dasharray="4 4" />
+                        <polyline points="90,265 180,310 270,265" fill="none" stroke="#fb923c" stroke-width="1.5"
+                            stroke-dasharray="5 4" />
+                        <!-- Telemetry Nodes -->
+                        <circle cx="180" cy="40" r="5" fill="#2dd4bf" class="pulse-node" />
+                        <circle cx="340" cy="120" r="5" fill="#38bdf8" class="pulse-node" />
+                        <circle cx="20" cy="120" r="5" fill="#38bdf8" class="pulse-node" />
+                        <circle cx="180" cy="200" r="6" fill="#fb923c" class="pulse-node" />
+                        <circle cx="180" cy="380" r="5" fill="#2dd4bf" class="pulse-node" />
+                        <!-- Telemetry Signal Streams -->
+                        <path d="M 340 120 L 410 120 L 410 60" stroke="#38bdf8" stroke-width="1.5" class="flow-right" />
+                        <path d="M 20 300 L -40 300 L -40 360" stroke="#2dd4bf" stroke-width="1.5" class="flow-left" />
+                    </g>
+                </svg>
+
+                <div class="flex flex-col justify-center h-full max-w-[780px] relative z-10">
+                    <div class="w-16 h-1.5 rounded-full bg-orange-500 mb-7"></div>
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border mb-6 w-fit font-mono-code text-sm font-semibold"
+                        style="background: var(--pill-bg); border-color: var(--border-strong); color: var(--pill-text);">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>010123219 : Selected Topic in Computer Engineering III</span>
+                    </div>
+                    <h1 class="text-[74px] font-extrabold tracking-tight leading-[1.05] mb-5">
+                        Digital Twin <span class="text-teal">and AI</span>
+                    </h1>
+                    <p class="text-2xl text-sec font-medium mb-12">
+                        Week 1: Course Syllabus &amp; Introduction to Digital Twins
+                    </p>
+
+                    <div class="card p-5 flex items-center gap-6 w-fit">
+                        <div>
+                            <p class="font-mono-code text-xs uppercase tracking-wider text-teal font-semibold">
+                                Instructor</p>
+                            <p class="text-base font-bold mt-0.5">Dr. Pruk Sasithong</p>
+                            <p class="text-xs text-mut">Department of Electrical &amp; Computer Engineering, KMUTNB</p>
+                        </div>
+                        <div class="w-px h-10" style="background: var(--border-subtle);"></div>
+                        <div>
+                            <p class="font-mono-code text-xs uppercase tracking-wider text-orange font-semibold">
+                                Semester</p>
+                            <p class="text-base font-bold mt-0.5">2/2569 (2026/2)</p>
+                            <p class="text-xs text-mut">3(3-0-6) Credits • Selected Elective</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 2: COURSE OVERVIEW & PRIMARY REFERENCE
+           ==================================================================== -->
+            <section class="slide" data-section="SYLLABUS" data-title="Course Overview & Primary Reference">
+                <div class="slide-kicker">Part 1 • Course Syllabus</div>
+                <h2 class="slide-title">Course Overview &amp; Primary Reference</h2>
+
+                <div class="grid grid-cols-12 gap-7 flex-1 items-stretch">
+                    <!-- Left: Course Info & Catalog Description -->
+                    <div class="col-span-7 card p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="grid grid-cols-2 gap-4 mb-6">
+                                <div class="card-alt p-3.5">
+                                    <div class="font-mono-code text-xs text-mut uppercase">Course Code</div>
+                                    <div class="text-lg font-bold text-teal mt-0.5">010123219</div>
+                                </div>
+                                <div class="card-alt p-3.5">
+                                    <div class="font-mono-code text-xs text-mut uppercase">Credits &amp; Hours</div>
+                                    <div class="text-lg font-bold mt-0.5">3 (3-0-6)</div>
+                                </div>
+                                <div class="card-alt p-3.5">
+                                    <div class="font-mono-code text-xs text-mut uppercase">Course Type</div>
+                                    <div class="text-base font-bold mt-0.5">Selected Elective</div>
+                                </div>
+                                <div class="card-alt p-3.5">
+                                    <div class="font-mono-code text-xs text-mut uppercase">Prerequisites</div>
+                                    <div class="text-base font-bold text-emerald mt-0.5">None</div>
+                                </div>
+                            </div>
+
+                            <h3 class="text-sm font-mono-code uppercase tracking-wider text-orange font-bold mb-2">
+                                Catalog Description</h3>
+                            <p class="text-[17px] leading-relaxed text-sec">
+                                Concepts and architecture of Digital Twins. Integration of real-time IoT sensor data
+                                with AI-generated 3D web environments (Three.js) and Extended Reality (XR/VR/AR/MR).
+                                Application of Artificial Intelligence for predictive modeling, anomaly detection, and
+                                automated actuation to develop practical end-to-end digital twin systems.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t flex items-center gap-3 text-sm text-mut"
+                            style="border-color: var(--border-subtle);">
+                            <i class="fa-solid fa-layer-group text-teal"></i>
+                            <span>Hands-on full-stack approach combining Web 3D/XR, IoT Telemetry, Predictive AI &amp;
+                                Docker.</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Primary Reference (Open Access) -->
+                    <div class="col-span-5 card p-7 flex flex-col justify-between relative overflow-hidden">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono-code font-bold mb-5"
+                                style="background: rgba(52, 211, 153, 0.14); color: var(--accent-emerald);">
+                                <i class="fa-solid fa-book-open"></i> OPEN ACCESS TEXTBOOK
+                            </div>
+                            <h3 class="text-2xl font-extrabold leading-snug mb-3">
+                                Digital Twin Framework: A Practical Guide
+                            </h3>
+                            <p class="text-base font-semibold text-teal mb-4">
+                                Asian Development Bank (ADB), 2025
+                            </p>
+                            <p class="text-sm text-sec leading-relaxed mb-6">
+                                Manila, Philippines: Asian Development Bank. Used as an open-access reference covering
+                                core Digital Twin architectures, maturity models, and practical deployment strategies.
+                            </p>
+                        </div>
+
+                        <div class="card-alt p-4">
+                            <div class="font-mono-code text-xs text-mut mb-1.5">DIRECT PDF DOWNLOAD</div>
+                            <a href="https://www.adb.org/sites/default/files/publication/1051191/digital-twin-framework-guide.pdf"
+                                target="_blank" rel="noopener noreferrer"
+                                class="text-sm font-mono-code text-cyan underline break-all hover:opacity-80 flex items-start gap-2">
+                                <i class="fa-solid fa-arrow-up-right-from-square mt-1 shrink-0"></i>
+                                <span>https://www.adb.org/sites/default/files/publication/1051191/digital-twin-framework-guide.pdf</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 3: COURSE LEARNING OUTCOMES (CLOs) & PO5 ALIGNMENT
+           ==================================================================== -->
+            <section class="slide" data-section="SYLLABUS" data-title="Course Learning Outcomes (CLOs) & PO5">
+                <div class="slide-kicker">Part 1 • Learning Outcomes</div>
+                <h2 class="slide-title">Course Learning Outcomes (CLOs) &amp; PO5 Alignment</h2>
+
+                <div class="grid grid-cols-3 gap-4 flex-1">
+                    <div class="card p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono-code text-sm font-bold text-teal">CLO 1</span>
+                            <i class="fa-solid fa-diagram-project text-teal text-lg"></i>
+                        </div>
+                        <p class="text-[15.5px] leading-snug text-sec">Explain concepts, architectures, and
+                            physical-to-virtual integration of Digital Twin, IoT, and AI.</p>
+                    </div>
+
+                    <div class="card p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono-code text-sm font-bold text-teal">CLO 2</span>
+                            <i class="fa-solid fa-cube text-teal text-lg"></i>
+                        </div>
+                        <p class="text-[15.5px] leading-snug text-sec">Use AI tools to generate 3D assets and build
+                            interactive Web 3D &amp; XR environments (Three.js, WebXR).</p>
+                    </div>
+
+                    <div class="card p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono-code text-sm font-bold text-teal">CLO 3</span>
+                            <i class="fa-solid fa-tower-broadcast text-teal text-lg"></i>
+                        </div>
+                        <p class="text-[15.5px] leading-snug text-sec">Design low-latency data architectures
+                            synchronizing real-time IoT telemetry with 3D models.</p>
+                    </div>
+
+                    <div class="card p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono-code text-sm font-bold text-orange">CLO 4</span>
+                            <i class="fa-solid fa-chart-line text-orange text-lg"></i>
+                        </div>
+                        <p class="text-[15.5px] leading-snug text-sec">Apply AI/ML algorithms to IoT time-series data
+                            for predictive maintenance and anomaly detection.</p>
+                    </div>
+
+                    <div class="card p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono-code text-sm font-bold text-orange">CLO 5</span>
+                            <i class="fa-brands fa-docker text-orange text-lg"></i>
+                        </div>
+                        <p class="text-[15.5px] leading-snug text-sec">Integrate IoT hardware, Web 3D/XR interfaces, and
+                            AI agents into a containerized Digital Twin system.</p>
+                    </div>
+
+                    <div class="card p-5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono-code text-sm font-bold text-orange">CLO 6</span>
+                            <i class="fa-solid fa-gauge-high text-orange text-lg"></i>
+                        </div>
+                        <p class="text-[15.5px] leading-snug text-sec">Evaluate system performance, synchronization
+                            latency, rendering efficiency, and AI effectiveness.</p>
+                    </div>
+                </div>
+
+                <!-- Bottom PO5 Highlight Bar -->
+                <div class="mt-5 p-4 rounded-xl border flex items-center gap-4"
+                    style="background: var(--pill-bg); border-color: var(--border-strong);">
+                    <div class="px-3 py-1.5 rounded-lg font-mono-code text-sm font-bold shrink-0"
+                        style="background: var(--accent-teal); color: #04131c;">
+                        ABET PO5
+                    </div>
+                    <p class="text-sm text-primary leading-snug">
+                        <strong>Modern Tool Usage:</strong> Selecting and applying modern engineering/IT tools,
+                        prediction, and modeling to complex engineering problems with awareness of limitations.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 4: 12-WEEK TEACHING PLAN (PART 1: WEEKS 1–6)
+           ==================================================================== -->
+            <section class="slide" data-section="SYLLABUS" data-title="12-Week Teaching Plan (Weeks 1–6)">
+                <div class="slide-kicker">Part 1 • Teaching Schedule</div>
+                <h2 class="slide-title">12-Week Teaching Plan <span class="text-teal font-semibold">(Weeks 1–6)</span>
+                </h2>
+
+                <div class="grid grid-cols-2 gap-4 flex-1">
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: var(--pill-bg); color: var(--accent-teal);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">01</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">Introduction to Digital Twin Architecture</h3>
+                                <span class="font-mono-code text-xs text-teal font-semibold">CLO1</span>
+                            </div>
+                            <p class="text-sm text-sec">Core concepts, physical-to-virtual mapping, maturity levels
+                                &amp; system design activity.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: var(--pill-bg); color: var(--accent-teal);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">02</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">AI for 3D Environments &amp; Asset Generation</h3>
+                                <span class="font-mono-code text-xs text-teal font-semibold">CLO2</span>
+                            </div>
+                            <p class="text-sm text-sec">Generative 3D workflows, <code
+                                    class="font-mono-code text-xs">.gltf/.glb</code> export, mesh optimization, UV &amp;
+                                PBR materials.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: var(--pill-bg); color: var(--accent-teal);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">03</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">Web 3D Fundamentals (Three.js)</h3>
+                                <span class="font-mono-code text-xs text-teal font-semibold">CLO2</span>
+                            </div>
+                            <p class="text-sm text-sec">Scene, Camera, Renderer, Lighting, OrbitControls &amp; spatial
+                                Raycasting events.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: var(--pill-bg); color: var(--accent-teal);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">04</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">Immersive Technologies (XR / VR / AR / MR)</h3>
+                                <span class="font-mono-code text-xs text-teal font-semibold">CLO2</span>
+                            </div>
+                            <p class="text-sm text-sec">XR taxonomy, WebXR API architecture, Spatial UI panels &amp;
+                                WebXR Emulator testing.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: rgba(251,146,60,0.14); color: var(--accent-orange);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">05</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">IoT &amp; Edge Hardware Integration</h3>
+                                <span class="font-mono-code text-xs text-orange font-semibold">CLO1, 3</span>
+                            </div>
+                            <p class="text-sm text-sec">Wiring sensors to ESP32, sampling live metrics &amp; serializing
+                                JSON telemetry payloads.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: rgba(251,146,60,0.14); color: var(--accent-orange);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">06</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">Real-time Synchronization Infrastructure</h3>
+                                <span class="font-mono-code text-xs text-orange font-semibold">CLO3</span>
+                            </div>
+                            <p class="text-sm text-sec">Pub/Sub architecture with MQTT Broker (Mosquitto) &amp; bridging
+                                to browser via WebSockets.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 5: 12-WEEK TEACHING PLAN (PART 2: WEEKS 7–12)
+           ==================================================================== -->
+            <section class="slide" data-section="SYLLABUS" data-title="12-Week Teaching Plan (Weeks 7–12)">
+                <div class="slide-kicker">Part 1 • Teaching Schedule</div>
+                <h2 class="slide-title">12-Week Teaching Plan <span class="text-orange font-semibold">(Weeks
+                        7–12)</span></h2>
+
+                <div class="grid grid-cols-2 gap-4 flex-1">
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: var(--pill-bg); color: var(--accent-teal);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">07</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">Physical-to-Virtual Data Mapping</h3>
+                                <span class="font-mono-code text-xs text-teal font-semibold">CLO3, 6</span>
+                            </div>
+                            <p class="text-sm text-sec">Binding live sensor streams to 3D/XR properties, event-driven
+                                updates &amp; noise smoothing.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: var(--pill-bg); color: var(--accent-teal);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">08</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">AI &amp; Predictive Analytics</h3>
+                                <span class="font-mono-code text-xs text-teal font-semibold">CLO4</span>
+                            </div>
+                            <p class="text-sm text-sec">Time-series ML models in Python for anomaly detection &amp;
+                                predictive maintenance.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: rgba(251,146,60,0.14); color: var(--accent-orange);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">09</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">AI Agents &amp; Closed-Loop Actuation</h3>
+                                <span class="font-mono-code text-xs text-orange font-semibold">CLO4, 5</span>
+                            </div>
+                            <p class="text-sm text-sec">Automated decision-making, publishing MQTT control commands
+                                &amp; What-if simulation.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: rgba(251,146,60,0.14); color: var(--accent-orange);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">10</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">System Deployment &amp; Containerization</h3>
+                                <span class="font-mono-code text-xs text-orange font-semibold">CLO5, 6</span>
+                            </div>
+                            <p class="text-sm text-sec">Orchestrating 3D/XR, Backend, AI &amp; Broker with Docker
+                                Compose &amp; latency profiling.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: rgba(167,139,250,0.16); color: var(--accent-violet);">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">11</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">Mini-Project Implementation Sprint</h3>
+                                <span class="font-mono-code text-xs text-violet font-semibold">CLO5, 6</span>
+                            </div>
+                            <p class="text-sm text-sec">End-to-end hardware/3D/AI integration, WebGL performance tuning
+                                &amp; GitHub review.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-5 flex gap-4 items-start" style="border-color: var(--border-strong);">
+                        <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0 font-mono-code font-bold"
+                            style="background: var(--accent-orange); color: #04131c;">
+                            <span class="text-[10px]">WEEK</span><span class="text-xl leading-none">12</span>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-center mb-1">
+                                <h3 class="font-bold text-lg">Final Presentation, Live Demo &amp; Code Review</h3>
+                                <span class="font-mono-code text-xs text-orange font-semibold">CLO1–6</span>
+                            </div>
+                            <p class="text-sm text-sec">Live physical-to-XR-to-AI demonstration, architecture defense
+                                &amp; source code evaluation.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 6: COURSE ASSESSMENT PLAN & GRADING SCALE
+           ==================================================================== -->
+            <section class="slide" data-section="SYLLABUS" data-title="Course Assessment Plan & Grading Scale">
+                <div class="slide-kicker">Part 1 • Evaluation</div>
+                <h2 class="slide-title">Course Assessment Plan &amp; Grading Scale</h2>
+
+                <div class="grid grid-cols-12 gap-7 flex-1 items-stretch">
+                    <!-- Left: Horizontal Weight Bars -->
+                    <div class="col-span-7 card p-7 flex flex-col justify-center gap-7">
+                        <div>
+                            <div class="flex justify-between items-baseline mb-2">
+                                <div>
+                                    <h3 class="text-xl font-bold">Mini-Project (End-to-End Digital Twin)</h3>
+                                    <p class="text-sm text-mut">Weeks 7–12 • Proposal, Architecture Review, Live Demo,
+                                        Presentation &amp; Report</p>
+                                </div>
+                                <span class="font-mono-code text-3xl font-extrabold text-orange">40%</span>
+                            </div>
+                            <div class="w-full h-5 rounded-full overflow-hidden"
+                                style="background: var(--bg-surface-alt);">
+                                <div class="h-full rounded-full" style="width: 40%; background: var(--accent-orange);">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-baseline mb-2">
+                                <div>
+                                    <h3 class="text-xl font-bold">Quiz and Assignment</h3>
+                                    <p class="text-sm text-mut">Weeks 1–10 • Weekly lab check-offs, short quizzes,
+                                        GitHub commits</p>
+                                </div>
+                                <span class="font-mono-code text-3xl font-extrabold text-teal">30%</span>
+                            </div>
+                            <div class="w-full h-5 rounded-full overflow-hidden"
+                                style="background: var(--bg-surface-alt);">
+                                <div class="h-full rounded-full" style="width: 30%; background: var(--accent-teal);">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-baseline mb-2">
+                                <div>
+                                    <h3 class="text-xl font-bold">Final Examination</h3>
+                                    <p class="text-sm text-mut">Final Exam Period • Architecture, Data Sync, XR
+                                        Concepts, AI/ML Evaluation</p>
+                                </div>
+                                <span class="font-mono-code text-3xl font-extrabold text-cyan">30%</span>
+                            </div>
+                            <div class="w-full h-5 rounded-full overflow-hidden"
+                                style="background: var(--bg-surface-alt);">
+                                <div class="h-full rounded-full" style="width: 30%; background: var(--accent-cyan);">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Compact Grading Scale Table -->
+                    <div class="col-span-5 card p-6 flex flex-col justify-between">
+                        <h3 class="font-mono-code text-xs uppercase tracking-wider text-teal font-bold mb-3">Standard
+                            Grading Scale</h3>
+                        <div class="grid grid-cols-2 gap-2.5 flex-1">
+                            <div class="card-alt px-4 py-2.5 flex justify-between items-center">
+                                <span class="font-mono-code text-sm text-sec">&ge; 80%</span>
+                                <span class="font-mono-code text-lg font-extrabold text-emerald">A</span>
+                            </div>
+                            <div class="card-alt px-4 py-2.5 flex justify-between items-center">
+                                <span class="font-mono-code text-sm text-sec">75 – 79.99%</span>
+                                <span class="font-mono-code text-lg font-extrabold text-teal">B+</span>
+                            </div>
+                            <div class="card-alt px-4 py-2.5 flex justify-between items-center">
+                                <span class="font-mono-code text-sm text-sec">70 – 74.99%</span>
+                                <span class="font-mono-code text-lg font-extrabold text-teal">B</span>
+                            </div>
+                            <div class="card-alt px-4 py-2.5 flex justify-between items-center">
+                                <span class="font-mono-code text-sm text-sec">65 – 69.99%</span>
+                                <span class="font-mono-code text-lg font-extrabold text-cyan">C+</span>
+                            </div>
+                            <div class="card-alt px-4 py-2.5 flex justify-between items-center">
+                                <span class="font-mono-code text-sm text-sec">60 – 64.99%</span>
+                                <span class="font-mono-code text-lg font-extrabold text-cyan">C</span>
+                            </div>
+                            <div class="card-alt px-4 py-2.5 flex justify-between items-center">
+                                <span class="font-mono-code text-sm text-sec">55 – 59.99%</span>
+                                <span class="font-mono-code text-lg font-extrabold text-orange">D+</span>
+                            </div>
+                            <div class="card-alt px-4 py-2.5 flex justify-between items-center">
+                                <span class="font-mono-code text-sm text-sec">50 – 54.99%</span>
+                                <span class="font-mono-code text-lg font-extrabold text-orange">D</span>
+                            </div>
+                            <div class="card-alt px-4 py-2.5 flex justify-between items-center">
+                                <span class="font-mono-code text-sm text-sec">&lt; 50%</span>
+                                <span class="font-mono-code text-lg font-extrabold text-rose">F</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 7: MINI-PROJECT EVALUATION RUBRIC (40% TOTAL)
+           ==================================================================== -->
+            <section class="slide" data-section="SYLLABUS" data-title="Mini-Project Evaluation Rubric (40%)">
+                <div class="slide-kicker">Part 1 • Capstone Rubric</div>
+                <div class="flex items-baseline justify-between mb-5">
+                    <h2 class="slide-title mb-0">Mini-Project Evaluation Rubric</h2>
+                    <span class="font-mono-code text-2xl font-extrabold text-orange">40% Total Weight</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6 flex-1">
+                    <div class="card p-6 flex flex-col justify-between"
+                        style="border-top: 4px solid var(--accent-teal);">
+                        <div class="flex justify-between items-start">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl"
+                                style="background: var(--pill-bg); color: var(--accent-teal);">
+                                <i class="fa-solid fa-network-wired"></i>
+                            </div>
+                            <span class="font-mono-code text-4xl font-extrabold text-teal">12%</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">System Architecture &amp; IoT Sync</h3>
+                            <p class="text-base text-sec">System stability, low-latency streaming, clean MQTT &amp;
+                                WebSocket data pipeline between hardware and browser.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 flex flex-col justify-between"
+                        style="border-top: 4px solid var(--accent-orange);">
+                        <div class="flex justify-between items-start">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl"
+                                style="background: rgba(251,146,60,0.14); color: var(--accent-orange);">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <span class="font-mono-code text-4xl font-extrabold text-orange">12%</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">AI &amp; Analytics Integration</h3>
+                            <p class="text-base text-sec">Accurate predictive or anomaly detection model integrated with
+                                meaningful closed-loop automated actuation.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 flex flex-col justify-between"
+                        style="border-top: 4px solid var(--accent-cyan);">
+                        <div class="flex justify-between items-start">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl"
+                                style="background: rgba(56,189,248,0.14); color: var(--accent-cyan);">
+                                <i class="fa-solid fa-vr-cardboard"></i>
+                            </div>
+                            <span class="font-mono-code text-4xl font-extrabold text-cyan">8%</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">3D / XR Environment Quality</h3>
+                            <p class="text-base text-sec">Effective use of AI-generated 3D assets, smooth Three.js /
+                                WebXR rendering performance, and clear Spatial UI.</p>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 flex flex-col justify-between"
+                        style="border-top: 4px solid var(--accent-violet);">
+                        <div class="flex justify-between items-start">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl"
+                                style="background: rgba(167,139,250,0.14); color: var(--accent-violet);">
+                                <i class="fa-brands fa-docker"></i>
+                            </div>
+                            <span class="font-mono-code text-4xl font-extrabold text-violet">8%</span>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-2">Deployment, Code Quality &amp; Report</h3>
+                            <p class="text-base text-sec">Working Docker Compose setup, clean GitHub repository, clear
+                                technical report, and live architecture defense.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 8: HARDWARE KIT & SOFTWARE ENVIRONMENT
+           ==================================================================== -->
+            <section class="slide" data-section="SYLLABUS" data-title="Hardware Kit & Software Environment">
+                <div class="slide-kicker">Part 1 • Lab Preparation</div>
+                <h2 class="slide-title">Hardware Kit &amp; Software Environment</h2>
+
+                <div class="grid grid-cols-12 gap-7 flex-1 items-stretch">
+                    <!-- Left: ESP32 Breadboard SVG + Hardware List -->
+                    <div class="col-span-7 card p-6 flex flex-col justify-between">
+                        <!-- Custom Technical SVG: ESP32 on Breadboard wired to BME280, Ultrasonic, Servo/LED -->
+                        <div class="w-full h-[250px] card-alt flex items-center justify-center p-3 mb-4">
+                            <svg viewBox="0 0 580 220" class="w-full h-full">
+                                <!-- Breadboard base -->
+                                <rect x="20" y="25" width="330" height="170" rx="10" fill="#1e293b" stroke="#475569"
+                                    stroke-width="2" />
+                                <!-- Power rails -->
+                                <line x1="36" y1="42" x2="334" y2="42" stroke="#ef4444" stroke-width="2"
+                                    stroke-dasharray="4 3" />
+                                <line x1="36" y1="52" x2="334" y2="52" stroke="#3b82f6" stroke-width="2"
+                                    stroke-dasharray="4 3" />
+                                <!-- ESP32 Module -->
+                                <rect x="46" y="72" width="136" height="96" rx="6" fill="#0f172a" stroke="#2dd4bf"
+                                    stroke-width="2" />
+                                <rect x="60" y="84" width="54" height="46" rx="3" fill="#334155" stroke="#94a3b8"
+                                    stroke-width="1.2" />
+                                <text x="87" y="111" fill="#f8fafc" font-family="JetBrains Mono" font-size="11"
+                                    font-weight="700" text-anchor="middle">ESP32</text>
+                                <rect x="158" y="102" width="24" height="36" rx="2" fill="#94a3b8" />
+                                <text x="114" y="154" fill="#2dd4bf" font-family="JetBrains Mono" font-size="9"
+                                    text-anchor="middle">Wi-Fi / MQTT</text>
+                                <!-- Sensor 1: BME280 -->
+                                <rect x="225" y="74" width="95" height="42" rx="5" fill="#0f766e" fill-opacity="0.25"
+                                    stroke="#2dd4bf" stroke-width="1.5" />
+                                <text x="272" y="93" fill="#f8fafc" font-family="JetBrains Mono" font-size="10"
+                                    font-weight="700" text-anchor="middle">BME280/DHT22</text>
+                                <text x="272" y="107" fill="#94a3b8" font-family="Plus Jakarta Sans" font-size="9"
+                                    text-anchor="middle">Temp &amp; Humid</text>
+                                <!-- Sensor 2: Ultrasonic -->
+                                <rect x="225" y="130" width="95" height="44" rx="5" fill="#0284c7" fill-opacity="0.22"
+                                    stroke="#38bdf8" stroke-width="1.5" />
+                                <circle cx="248" cy="147" r="9" fill="none" stroke="#38bdf8" stroke-width="1.5" />
+                                <circle cx="296" cy="147" r="9" fill="none" stroke="#38bdf8" stroke-width="1.5" />
+                                <text x="272" y="168" fill="#cbd5e1" font-family="JetBrains Mono" font-size="9"
+                                    text-anchor="middle">Ultrasonic</text>
+                                <!-- Jumper Wires -->
+                                <path d="M 182 95 C 202 95, 205 95, 225 95" stroke="#2dd4bf" stroke-width="2"
+                                    fill="none" class="flow-right" />
+                                <path d="M 182 145 C 202 145, 205 150, 225 150" stroke="#38bdf8" stroke-width="2"
+                                    fill="none" class="flow-right" />
+                                <!-- Actuator: Servo & LED -->
+                                <rect x="395" y="45" width="160" height="62" rx="8" fill="#ea580c" fill-opacity="0.16"
+                                    stroke="#fb923c" stroke-width="1.8" />
+                                <text x="475" y="72" fill="#fb923c" font-family="JetBrains Mono" font-size="12"
+                                    font-weight="700" text-anchor="middle">Servo / Relay</text>
+                                <text x="475" y="92" fill="#cbd5e1" font-family="Plus Jakarta Sans" font-size="11"
+                                    text-anchor="middle">Physical Actuator</text>
+
+                                <rect x="395" y="125" width="160" height="58" rx="8" fill="#a78bfa" fill-opacity="0.16"
+                                    stroke="#a78bfa" stroke-width="1.8" />
+                                <circle cx="426" cy="154" r="10" fill="#34d399" class="pulse-node" />
+                                <text x="492" y="150" fill="#f8fafc" font-family="JetBrains Mono" font-size="11"
+                                    font-weight="700" text-anchor="middle">Status LED</text>
+                                <text x="492" y="166" fill="#cbd5e1" font-family="Plus Jakarta Sans" font-size="10"
+                                    text-anchor="middle">Alert Indicator</text>
+                                <!-- Control wires -->
+                                <path d="M 350 85 L 395 76" stroke="#fb923c" stroke-width="2" class="flow-right" />
+                                <path d="M 350 152 L 395 154" stroke="#a78bfa" stroke-width="2" class="flow-right" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-mono-code text-xs uppercase tracking-wider text-teal font-bold mb-2">
+                                Hardware Kit (Per Group)</h3>
+                            <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-sec">
+                                <li><i class="fa-solid fa-check text-teal mr-2"></i>ESP32 Board &amp; Breadboard</li>
+                                <li><i class="fa-solid fa-check text-teal mr-2"></i>DHT22 / BME280 Temp Sensor</li>
+                                <li><i class="fa-solid fa-check text-teal mr-2"></i>Ultrasonic Distance Sensor</li>
+                                <li><i class="fa-solid fa-check text-teal mr-2"></i>Servo Motor, Relay &amp; LEDs</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Right: Software Setup Checklist -->
+                    <div class="col-span-5 card p-6 flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-mono-code text-xs uppercase tracking-wider text-orange font-bold mb-4">
+                                Student Software Checklist</h3>
+                            <div class="space-y-3">
+                                <div class="card-alt p-3.5 flex items-center gap-3.5">
+                                    <i class="fa-brands fa-node-js text-emerald text-xl w-6 text-center"></i>
+                                    <div>
+                                        <div class="font-bold text-sm">Node.js (LTS)</div>
+                                        <div class="text-xs text-mut">Web 3D/XR frontend &amp; backend runtime</div>
+                                    </div>
+                                </div>
+                                <div class="card-alt p-3.5 flex items-center gap-3.5">
+                                    <i class="fa-brands fa-python text-cyan text-xl w-6 text-center"></i>
+                                    <div>
+                                        <div class="font-bold text-sm">Python 3.10+</div>
+                                        <div class="text-xs text-mut">Scikit-learn / PyTorch &amp; FastAPI</div>
+                                    </div>
+                                </div>
+                                <div class="card-alt p-3.5 flex items-center gap-3.5">
+                                    <i class="fa-brands fa-docker text-cyan text-xl w-6 text-center"></i>
+                                    <div>
+                                        <div class="font-bold text-sm">Docker Desktop</div>
+                                        <div class="text-xs text-mut">Containerized stack &amp; MQTT Broker</div>
+                                    </div>
+                                </div>
+                                <div class="card-alt p-3.5 flex items-center gap-3.5">
+                                    <i class="fa-solid fa-code text-teal text-xl w-6 text-center"></i>
+                                    <div>
+                                        <div class="font-bold text-sm">VS Code + Git / GitHub</div>
+                                        <div class="text-xs text-mut">IDE &amp; weekly lab version control</div>
+                                    </div>
+                                </div>
+                                <div class="card-alt p-3.5 flex items-center gap-3.5">
+                                    <i class="fa-solid fa-vr-cardboard text-orange text-xl w-6 text-center"></i>
+                                    <div>
+                                        <div class="font-bold text-sm">WebXR API Emulator</div>
+                                        <div class="text-xs text-mut">Browser extension for VR/AR testing</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 9: SECTION DIVIDER — PART 2
+           ==================================================================== -->
+            <section class="slide justify-center" data-section="WEEK 1 INTRO"
+                data-title="Part 2: Introduction to Digital Twins">
+                <div class="max-w-4xl">
+                    <div class="inline-flex items-center gap-3 mb-6">
+                        <span class="font-mono-code text-6xl font-extrabold text-teal">02</span>
+                        <div class="h-12 w-px" style="background: var(--border-subtle);"></div>
+                        <span class="font-mono-code text-sm uppercase tracking-widest text-orange font-bold">Week 1
+                            Lecture</span>
+                    </div>
+                    <h2 class="text-6xl font-extrabold tracking-tight leading-tight mb-5">
+                        Introduction to <span class="text-teal">Digital Twins</span>
+                    </h2>
+                    <p class="text-2xl text-sec leading-relaxed max-w-2xl">
+                        Core Concepts, Architecture, Maturity Levels &amp; Real-World Use Cases
+                    </p>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 10: WHAT WILL WE BUILD? (INTERACTIVE 4-LAYER ARCHITECTURE)
+           ==================================================================== -->
+            <section class="slide" data-section="WEEK 1 INTRO"
+                data-title="What Will We Build? (Interactive Architecture)">
+                <div class="slide-kicker">Part 2 • System Overview</div>
+                <h2 class="slide-title">What Will We Build?</h2>
+
+                <div class="grid grid-cols-12 gap-7 flex-1 items-center">
+                    <!-- Left: Concise Pillars highlighting Two Core Roles of AI -->
+                    <div class="col-span-6 space-y-4">
+                        <div class="card p-5" style="border-left: 4px solid var(--accent-orange);">
+                            <div class="font-mono-code text-xs font-bold text-orange uppercase mb-1.5">AI Layer — Two
+                                Core Roles</div>
+                            <ul class="space-y-2 text-base text-sec">
+                                <li><strong class="text-primary">1. AI Creation Tools:</strong> Generate &amp; optimize
+                                    3D models and scenes (<code class="font-mono-code text-xs">.gltf/.glb</code>).</li>
+                                <li><strong class="text-primary">2. Predictive Analytics:</strong> Time-series ML for
+                                    anomaly detection, forecasting &amp; automated actuation.</li>
+                            </ul>
+                        </div>
+
+                        <div class="card p-4 flex items-center gap-4">
+                            <i class="fa-solid fa-vr-cardboard text-teal text-2xl w-8 text-center"></i>
+                            <div>
+                                <div class="font-bold text-base">Web 3D &amp; XR</div>
+                                <div class="text-sm text-sec">Interactive browser rendering with Three.js &amp; WebXR.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card p-4 flex items-center gap-4">
+                            <i class="fa-solid fa-tower-broadcast text-cyan text-2xl w-8 text-center"></i>
+                            <div>
+                                <div class="font-bold text-base">Live Data Sync (IoT)</div>
+                                <div class="text-sm text-sec">ESP32 sensors streaming real-time JSON via MQTT &amp;
+                                    WebSockets.</div>
+                            </div>
+                        </div>
+
+                        <div class="card p-4 flex items-center gap-4">
+                            <i class="fa-brands fa-docker text-violet text-2xl w-8 text-center"></i>
+                            <div>
+                                <div class="font-bold text-base">Deployment</div>
+                                <div class="text-sm text-sec">Containerized full-stack orchestration with Docker.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Interactive 4-Layer Architecture Diagram -->
+                    <div class="col-span-6 card p-5 flex flex-col justify-between h-full">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="font-mono-code text-xs uppercase text-teal font-bold">Interactive 4-Layer
+                                Stack</span>
+                            <span class="text-xs text-mut">Click any layer to inspect</span>
+                        </div>
+
+                        <div class="space-y-2.5" id="arch-layers">
+                            <div class="layer-box card-alt p-3.5 border-2 active-layer" data-layer="ai">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-sm text-orange"><i class="fa-solid fa-brain mr-2"></i>4.
+                                        Intelligence &amp; Deployment</span>
+                                    <span class="font-mono-code text-[11px] text-mut">Python ML • Docker</span>
+                                </div>
+                            </div>
+                            <div class="layer-box card-alt p-3.5 border-2" data-layer="virtual">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-sm text-teal"><i class="fa-solid fa-cube mr-2"></i>3.
+                                        Virtual &amp; Immersive Layer</span>
+                                    <span class="font-mono-code text-[11px] text-mut">AI 3D • Three.js • WebXR</span>
+                                </div>
+                            </div>
+                            <div class="layer-box card-alt p-3.5 border-2" data-layer="comm">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-sm text-cyan"><i
+                                            class="fa-solid fa-arrows-rotate mr-2"></i>2. Communication &amp; Data
+                                        Layer</span>
+                                    <span class="font-mono-code text-[11px] text-mut">MQTT • WebSockets • API</span>
+                                </div>
+                            </div>
+                            <div class="layer-box card-alt p-3.5 border-2" data-layer="physical">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-sm text-emerald"><i
+                                            class="fa-solid fa-microchip mr-2"></i>1. Physical Layer (Edge &amp;
+                                        IoT)</span>
+                                    <span class="font-mono-code text-[11px] text-mut">ESP32 • Sensors • Actuators</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Detail Box -->
+                        <div class="mt-4 p-4 rounded-xl border"
+                            style="background: var(--pill-bg); border-color: var(--border-strong);">
+                            <div id="arch-detail-title"
+                                class="font-mono-code text-xs font-bold text-teal uppercase mb-1">4. Intelligence &amp;
+                                Deployment</div>
+                            <p id="arch-detail-desc" class="text-sm text-primary leading-snug">
+                                Runs time-series anomaly detection &amp; forecasting models, publishes automated control
+                                actions via MQTT, and packages all services in Docker Compose.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 11: WHAT IS A DIGITAL TWIN?
+           ==================================================================== -->
+            <section class="slide" data-section="WEEK 1 INTRO" data-title="What is a Digital Twin?">
+                <div class="slide-kicker">Part 2 • Core Definition</div>
+                <h2 class="slide-title">What is a Digital Twin?</h2>
+
+                <!-- Core Definition Callout -->
+                <div class="card p-5 mb-5" style="border-left: 4px solid var(--accent-teal);">
+                    <p class="text-xl font-semibold leading-snug">
+                        A <span class="text-teal">living, dynamic virtual representation</span> of a physical asset,
+                        system, or process connected via <span class="text-orange">real-time bidirectional data</span>.
+                    </p>
+                </div>
+
+                <!-- Origin Timeline -->
+                <div class="grid grid-cols-3 gap-4 mb-5">
+                    <div class="card-alt p-4">
+                        <div class="font-mono-code text-xs font-bold text-teal mb-1">1960s • NASA APOLLO 13</div>
+                        <p class="text-sm text-sec">Ground-based mirror simulators replicated spacecraft states to test
+                            rescue procedures safely.</p>
+                    </div>
+                    <div class="card-alt p-4">
+                        <div class="font-mono-code text-xs font-bold text-cyan mb-1">2002 • MICHAEL GRIEVES</div>
+                        <p class="text-sm text-sec">Formalized the conceptual Product Lifecycle model linking physical
+                            and virtual spaces.</p>
+                    </div>
+                    <div class="card-alt p-4">
+                        <div class="font-mono-code text-xs font-bold text-orange mb-1">TODAY • IOT + 3D/XR + AI</div>
+                        <p class="text-sm text-sec">Real-time sensors, cloud pipelines, Web 3D/XR, and AI power
+                            autonomous decisions.</p>
+                    </div>
+                </div>
+
+                <!-- 3 Core Elements & 3 Engineering Foundations -->
+                <div class="grid grid-cols-2 gap-6 flex-1">
+                    <div class="card p-5 flex flex-col justify-center">
+                        <h3 class="font-mono-code text-xs uppercase tracking-wider text-teal font-bold mb-3">3 Core
+                            Elements</h3>
+                        <ul class="space-y-2.5 text-base text-sec">
+                            <li><strong class="text-primary">1. Physical Twin:</strong> The real-world asset, machine,
+                                or environment.</li>
+                            <li><strong class="text-primary">2. Virtual Twin:</strong> 3D/XR visual + mathematical/AI
+                                behavioral model.</li>
+                            <li><strong class="text-primary">3. Data Connection:</strong> Continuous real-time
+                                bidirectional link.</li>
+                        </ul>
+                    </div>
+                    <div class="card p-5 flex flex-col justify-center">
+                        <h3 class="font-mono-code text-xs uppercase tracking-wider text-orange font-bold mb-3">3
+                            Engineering Foundations</h3>
+                        <ul class="space-y-2.5 text-base text-sec">
+                            <li><strong class="text-primary">1. Data Flow:</strong> Reliable, low-latency telemetry
+                                synchronization.</li>
+                            <li><strong class="text-primary">2. Dynamic Model:</strong> Virtual state evolves
+                                continuously with reality.</li>
+                            <li><strong class="text-primary">3. Purpose-Driven:</strong> Designed to solve a measurable
+                                engineering goal.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 12: MODEL VS. SHADOW VS. TWIN (INTERACTIVE)
+           ==================================================================== -->
+            <section class="slide" data-section="WEEK 1 INTRO" data-title="Model vs. Shadow vs. Twin (Interactive)">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <div class="slide-kicker">Part 2 • Integration Spectrum</div>
+                        <h2 class="slide-title mb-0">Digital Model vs. Shadow vs. Twin</h2>
+                    </div>
+                    <!-- Interactive Mode Selector -->
+                    <div class="flex items-center gap-2" id="twin-mode-buttons">
+                        <button class="mode-btn" data-mode="model">1. Digital Model</button>
+                        <button class="mode-btn" data-mode="shadow">2. Digital Shadow</button>
+                        <button class="mode-btn active" data-mode="twin">3. Digital Twin</button>
+                    </div>
+                </div>
+
+                <!-- Animated SVG Data-Flow Diagram -->
+                <div class="card p-5 my-4 flex-1 flex flex-col justify-center items-center">
+                    <svg viewBox="0 0 1000 220" class="w-full max-w-[960px] h-[210px]">
+                        <!-- Physical Object Box -->
+                        <rect x="30" y="35" width="250" height="150" rx="14" fill="rgba(45,212,191,0.1)"
+                            stroke="#2dd4bf" stroke-width="2.5" />
+                        <text x="155" y="95" fill="#f8fafc" font-family="Plus Jakarta Sans" font-size="22"
+                            font-weight="800" text-anchor="middle">Physical Object</text>
+                        <text x="155" y="124" fill="#94a3b8" font-family="JetBrains Mono" font-size="13"
+                            text-anchor="middle">Sensors &amp; Actuators</text>
+                        <circle cx="280" cy="80" r="6" fill="#2dd4bf" />
+                        <circle cx="280" cy="145" r="6" fill="#fb923c" />
+
+                        <!-- Virtual 3D Object Box -->
+                        <rect x="720" y="35" width="250" height="150" rx="14" fill="rgba(56,189,248,0.1)"
+                            stroke="#38bdf8" stroke-width="2.5" />
+                        <text x="845" y="95" fill="#f8fafc" font-family="Plus Jakarta Sans" font-size="22"
+                            font-weight="800" text-anchor="middle">Virtual 3D Twin</text>
+                        <text x="845" y="124" fill="#94a3b8" font-family="JetBrains Mono" font-size="13"
+                            text-anchor="middle">3D/XR + AI Analytics</text>
+                        <circle cx="720" cy="80" r="6" fill="#38bdf8" />
+                        <circle cx="720" cy="145" r="6" fill="#fb923c" />
+
+                        <!-- Top Arrow: Physical -> Virtual -->
+                        <line id="arrow-p2v" x1="295" y1="80" x2="695" y2="80" stroke="#2dd4bf" stroke-width="4"
+                            class="flow-right" />
+                        <polygon id="head-p2v" points="695,70 715,80 695,90" fill="#2dd4bf" />
+                        <text id="label-p2v" x="500" y="64" fill="#2dd4bf" font-family="JetBrains Mono" font-size="14"
+                            font-weight="700" text-anchor="middle">AUTO: Real-Time Telemetry (MQTT)</text>
+
+                        <!-- Bottom Arrow: Virtual -> Physical -->
+                        <line id="arrow-v2p" x1="705" y1="145" x2="305" y2="145" stroke="#fb923c" stroke-width="4"
+                            class="flow-left" />
+                        <polygon id="head-v2p" points="305,135 285,145 305,155" fill="#fb923c" />
+                        <text id="label-v2p" x="500" y="175" fill="#fb923c" font-family="JetBrains Mono" font-size="14"
+                            font-weight="700" text-anchor="middle">AUTO: AI Actuation &amp; Control (Closed-Loop)</text>
+                    </svg>
+                </div>
+
+                <!-- Summary Comparison Cards -->
+                <div class="grid grid-cols-3 gap-4">
+                    <div id="card-model" class="card p-4 opacity-60">
+                        <div class="font-mono-code text-xs font-bold text-mut mb-1">1. DIGITAL MODEL</div>
+                        <p class="text-sm text-sec"><strong>Manual &rarr; Manual.</strong> Static CAD/3D file; physical
+                            changes do not update virtual.</p>
+                    </div>
+                    <div id="card-shadow" class="card p-4 opacity-60">
+                        <div class="font-mono-code text-xs font-bold text-teal mb-1">2. DIGITAL SHADOW</div>
+                        <p class="text-sm text-sec"><strong>Auto &rarr; Virtual.</strong> One-way live sensor
+                            monitoring; no automated control back.</p>
+                    </div>
+                    <div id="card-twin" class="card p-4" style="border-color: var(--accent-orange);">
+                        <div class="font-mono-code text-xs font-bold text-orange mb-1">3. DIGITAL TWIN (COURSE GOAL)
+                        </div>
+                        <p class="text-sm text-primary"><strong>Auto &harr; Auto.</strong> Real-time sensing + AI
+                            analysis + automated physical actuation.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 13: COMMON MISCONCEPTIONS (MYTH VS. REALITY)
+           ==================================================================== -->
+            <section class="slide" data-section="WEEK 1 INTRO" data-title="Common Misconceptions (Myth vs. Reality)">
+                <div class="slide-kicker">Part 2 • Clarifying Concepts</div>
+                <h2 class="slide-title">Common Misconceptions</h2>
+
+                <div class="grid grid-cols-12 gap-7 flex-1 items-center">
+                    <!-- Left: Custom Technical SVG (Workstation with 3D Wireframe + Telemetry Waveforms) -->
+                    <div class="col-span-5 card p-5 h-full flex flex-col justify-center items-center">
+                        <svg viewBox="0 0 380 340" class="w-full h-full">
+                            <!-- Monitor Frame -->
+                            <rect x="20" y="20" width="340" height="230" rx="14" fill="#0f172a" stroke="#38bdf8"
+                                stroke-width="2" />
+                            <rect x="155" y="250" width="70" height="24" fill="#334155" />
+                            <rect x="115" y="274" width="150" height="10" rx="5" fill="#475569" />
+                            <!-- Left Pane: 3D Wireframe Asset -->
+                            <rect x="36" y="38" width="144" height="194" rx="8" fill="#1e293b" />
+                            <polygon points="108,70 158,98 108,126 58,98" fill="none" stroke="#2dd4bf"
+                                stroke-width="1.8" />
+                            <polyline points="58,98 58,158 108,186 158,158 158,98" fill="none" stroke="#2dd4bf"
+                                stroke-width="1.8" />
+                            <line x1="108" y1="126" x2="108" y2="186" stroke="#2dd4bf" stroke-width="1.5" />
+                            <text x="108" y="216" fill="#94a3b8" font-family="JetBrains Mono" font-size="10"
+                                text-anchor="middle">3D ASSET</text>
+                            <!-- Right Pane: Live Telemetry Waveforms + Anomaly Alert -->
+                            <rect x="192" y="38" width="152" height="118" rx="8" fill="#1e293b" />
+                            <polyline points="204,115 224,105 244,120 264,88 284,112 304,64 332,92" fill="none"
+                                stroke="#38bdf8" stroke-width="2.5" />
+                            <circle cx="304" cy="64" r="5" fill="#fb7185" class="pulse-node" />
+                            <text x="268" y="54" fill="#38bdf8" font-family="JetBrains Mono" font-size="9"
+                                text-anchor="middle">LIVE TELEMETRY</text>
+                            <!-- Alert Box -->
+                            <rect x="192" y="168" width="152" height="64" rx="8" fill="rgba(251,113,133,0.15)"
+                                stroke="#fb7185" stroke-width="1.5" />
+                            <text x="268" y="195" fill="#fb7185" font-family="JetBrains Mono" font-size="11"
+                                font-weight="700" text-anchor="middle">ANOMALY ALERT</text>
+                            <text x="268" y="214" fill="#cbd5e1" font-family="Plus Jakarta Sans" font-size="10"
+                                text-anchor="middle">Data &amp; Behavior First</text>
+                            <!-- Caption -->
+                            <text x="190" y="318" fill="#2dd4bf" font-family="JetBrains Mono" font-size="13"
+                                font-weight="700" text-anchor="middle">DATA &amp; BEHAVIOR &gt; PRETTY 3D</text>
+                        </svg>
+                    </div>
+
+                    <!-- Right: 4 Myth vs Reality Rows -->
+                    <div class="col-span-7 space-y-3.5">
+                        <div class="card p-4">
+                            <div class="text-sm text-rose font-semibold mb-1"><i
+                                    class="fa-solid fa-circle-xmark mr-2"></i>Myth: It's just a photorealistic 3D model.
+                            </div>
+                            <div class="text-base text-primary font-semibold"><i
+                                    class="fa-solid fa-circle-check text-emerald mr-2"></i>Reality: Real-time data,
+                                behavior, and decision value matter more.</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-sm text-rose font-semibold mb-1"><i
+                                    class="fa-solid fa-circle-xmark mr-2"></i>Myth: Model every microscopic detail on
+                                Day 1.</div>
+                            <div class="text-base text-primary font-semibold"><i
+                                    class="fa-solid fa-circle-check text-emerald mr-2"></i>Reality: Start with the
+                                minimum fidelity needed to solve a clear problem.</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-sm text-rose font-semibold mb-1"><i
+                                    class="fa-solid fa-circle-xmark mr-2"></i>Myth: Build once, run forever.</div>
+                            <div class="text-base text-primary font-semibold"><i
+                                    class="fa-solid fa-circle-check text-emerald mr-2"></i>Reality: Sensors drift and
+                                models decay; continuous calibration is essential.</div>
+                        </div>
+                        <div class="card p-4">
+                            <div class="text-sm text-rose font-semibold mb-1"><i
+                                    class="fa-solid fa-circle-xmark mr-2"></i>Myth: Only mega-corporations can build
+                                them.</div>
+                            <div class="text-base text-primary font-semibold"><i
+                                    class="fa-solid fa-circle-check text-emerald mr-2"></i>Reality: Open web stacks
+                                (Three.js, MQTT, ESP32, Python AI) make twins accessible.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 14: FIVE MATURITY LEVELS (INTERACTIVE)
+           ==================================================================== -->
+            <section class="slide" data-section="WEEK 1 INTRO" data-title="Five Maturity Levels (Interactive)">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <div class="slide-kicker">Part 2 • Capability Progression</div>
+                        <h2 class="slide-title mb-0">Five Maturity Levels of Digital Twins</h2>
+                    </div>
+                    <div class="px-4 py-2 rounded-full font-mono-code text-xs font-bold"
+                        style="background: rgba(251,146,60,0.16); color: var(--accent-orange); border: 1px solid var(--accent-orange);">
+                        COURSE TARGET: L2 &rarr; L3 / L5 PROTOTYPE
+                    </div>
+                </div>
+
+                <!-- Top Visual Banner: Robotic Arm + Holographic Twin SVG -->
+                <div class="card p-4 mb-4 h-[175px] flex items-center justify-center">
+                    <svg viewBox="0 0 1000 150" class="w-full h-full">
+                        <!-- Left: Physical Robotic Arm -->
+                        <rect x="60" y="115" width="90" height="22" rx="4" fill="#334155" stroke="#94a3b8"
+                            stroke-width="1.5" />
+                        <line x1="105" y1="115" x2="145" y2="55" stroke="#2dd4bf" stroke-width="10"
+                            stroke-linecap="round" />
+                        <line x1="145" y1="55" x2="215" y2="75" stroke="#38bdf8" stroke-width="8"
+                            stroke-linecap="round" />
+                        <circle cx="105" cy="115" r="7" fill="#f8fafc" />
+                        <circle cx="145" cy="55" r="7" fill="#fb923c" />
+                        <circle cx="215" cy="75" r="6" fill="#2dd4bf" class="pulse-node" />
+                        <text x="140" y="25" fill="#94a3b8" font-family="JetBrains Mono" font-size="11"
+                            text-anchor="middle">PHYSICAL ROBOTIC ARM</text>
+
+                        <!-- Data Link -->
+                        <line x1="255" y1="75" x2="545" y2="75" stroke="#2dd4bf" stroke-width="3" class="flow-right" />
+                        <line x1="545" y1="92" x2="255" y2="92" stroke="#fb923c" stroke-width="3" class="flow-left" />
+                        <text x="400" y="63" fill="#2dd4bf" font-family="JetBrains Mono" font-size="11"
+                            font-weight="700" text-anchor="middle">TELEMETRY &amp; JOINT TORQUE</text>
+                        <text x="400" y="112" fill="#fb923c" font-family="JetBrains Mono" font-size="11"
+                            font-weight="700" text-anchor="middle">AUTONOMOUS ADJUSTMENT</text>
+
+                        <!-- Right: Holographic Twin Monitor -->
+                        <rect x="570" y="16" width="370" height="118" rx="12" fill="rgba(56,189,248,0.08)"
+                            stroke="#38bdf8" stroke-width="2" />
+                        <text x="595" y="46" fill="#38bdf8" font-family="JetBrains Mono" font-size="12"
+                            font-weight="700">HOLOGRAPHIC TWIN MONITOR</text>
+                        <text x="595" y="72" fill="#cbd5e1" font-family="JetBrains Mono" font-size="11">Health Score:
+                            96.4% | Latency: 18ms</text>
+                        <text x="595" y="96" fill="#fb923c" font-family="JetBrains Mono" font-size="11">AI Forecast:
+                            Joint-2 Bearing OK (420h)</text>
+                        <rect x="595" y="108" width="320" height="8" rx="4" fill="#1e293b" />
+                        <rect x="595" y="108" width="270" height="8" rx="4" fill="#2dd4bf" />
+                    </svg>
+                </div>
+
+                <!-- Interactive 5-Stage Horizontal Stepper -->
+                <div class="grid grid-cols-5 gap-3 mb-4" id="maturity-stepper">
+                    <div class="maturity-step card p-4 border-2" data-level="1">
+                        <div class="font-mono-code text-xs font-bold text-mut mb-1">LEVEL 1</div>
+                        <div class="font-bold text-base mb-1">Descriptive</div>
+                        <p class="text-xs text-sec">Static 3D/CAD model &amp; docs.</p>
+                    </div>
+                    <div class="maturity-step card p-4 border-2" data-level="2">
+                        <div class="font-mono-code text-xs font-bold text-teal mb-1">LEVEL 2</div>
+                        <div class="font-bold text-base mb-1">Informative</div>
+                        <p class="text-xs text-sec">Live sensor dashboards (Shadow).</p>
+                    </div>
+                    <div class="maturity-step card p-4 border-2 active-step" data-level="3">
+                        <div class="font-mono-code text-xs font-bold text-cyan mb-1">LEVEL 3</div>
+                        <div class="font-bold text-base mb-1">Predictive</div>
+                        <p class="text-xs text-sec">AI/ML failure &amp; anomaly forecast.</p>
+                    </div>
+                    <div class="maturity-step card p-4 border-2" data-level="4">
+                        <div class="font-mono-code text-xs font-bold text-orange mb-1">LEVEL 4</div>
+                        <div class="font-bold text-base mb-1">Prescriptive</div>
+                        <p class="text-xs text-sec">What-if action recommendations.</p>
+                    </div>
+                    <div class="maturity-step card p-4 border-2" data-level="5">
+                        <div class="font-mono-code text-xs font-bold text-violet mb-1">LEVEL 5</div>
+                        <div class="font-bold text-base mb-1">Autonomous</div>
+                        <p class="text-xs text-sec">Closed-loop self-optimization.</p>
+                    </div>
+                </div>
+
+                <!-- Selected Maturity Level Detail -->
+                <div class="card-alt p-4 flex items-center justify-between gap-6">
+                    <div>
+                        <div id="mat-title" class="font-mono-code text-sm font-bold text-orange mb-1">L3 Predictive —
+                            Early Fault Detection</div>
+                        <p id="mat-desc" class="text-sm text-primary">Applies machine learning to historical and live
+                            time-series telemetry to predict component wear or anomalies before failures occur.</p>
+                    </div>
+                    <span class="font-mono-code text-xs text-mut shrink-0">Click L1–L5 to explore</span>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 15: STRATEGY — START "LITE" (DIGITAL TWIN LITE)
+           ==================================================================== -->
+            <section class="slide" data-section="WEEK 1 INTRO" data-title="Strategy: Digital Twin Lite">
+                <div class="slide-kicker">Part 2 • Practical Engineering Strategy</div>
+                <h2 class="slide-title">Strategy: Start "Lite" <span class="text-teal">(Digital Twin Lite)</span></h2>
+
+                <p class="text-lg text-sec mb-6">
+                    Full-scale enterprise twins are complex, costly, and slow to deliver value. Start lean to prove
+                    value first, then scale incrementally.
+                </p>
+
+                <div class="grid grid-cols-2 gap-7 flex-1 mb-5">
+                    <!-- Full-Scale -->
+                    <div class="card p-6 opacity-80">
+                        <div class="font-mono-code text-xs font-bold text-mut uppercase mb-2">Traditional Approach</div>
+                        <h3 class="text-2xl font-bold mb-4">Full-Scale Digital Twin</h3>
+                        <ul class="space-y-3 text-base text-sec">
+                            <li><i class="fa-solid fa-minus text-rose mr-2.5"></i>Massive upfront modeling of entire
+                                facilities</li>
+                            <li><i class="fa-solid fa-minus text-rose mr-2.5"></i>Hundreds of expensive industrial
+                                sensors</li>
+                            <li><i class="fa-solid fa-minus text-rose mr-2.5"></i>Long development cycles before seeing
+                                ROI</li>
+                            <li><i class="fa-solid fa-minus text-rose mr-2.5"></i>High integration risk &amp;
+                                maintenance overhead</li>
+                        </ul>
+                    </div>
+
+                    <!-- Digital Twin Lite -->
+                    <div class="card p-6" style="border: 2px solid var(--accent-teal);">
+                        <div class="font-mono-code text-xs font-bold text-teal uppercase mb-2">Recommended Engineering
+                            Strategy</div>
+                        <h3 class="text-2xl font-bold mb-4 text-teal">Digital Twin Lite (Proof of Value)</h3>
+                        <ul class="space-y-3 text-base text-primary">
+                            <li><i class="fa-solid fa-check text-emerald mr-2.5"></i>Focused problem scope &amp; minimum
+                                viable sensor set</li>
+                            <li><i class="fa-solid fa-check text-emerald mr-2.5"></i>Rapid prototyping with AI 3D tools
+                                &amp; open web stack</li>
+                            <li><i class="fa-solid fa-check text-emerald mr-2.5"></i>Low-cost edge hardware (ESP32) +
+                                Python ML</li>
+                            <li><i class="fa-solid fa-check text-emerald mr-2.5"></i>Validate measurable value first,
+                                then scale modularly</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl border flex items-center gap-3"
+                    style="background: rgba(251,146,60,0.12); border-color: var(--accent-orange);">
+                    <i class="fa-solid fa-rocket text-orange text-lg"></i>
+                    <p class="text-sm font-semibold">
+                        <strong>Mini-Project Blueprint:</strong> Your 12-week course project follows the <em>Digital
+                            Twin Lite</em> philosophy — one clear physical target, end-to-end closed loop!
+                    </p>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 16: USE CASE 1 — SMART LAB & BUILDING ENERGY
+           ==================================================================== -->
+            <section class="slide" data-section="WEEK 1 INTRO" data-title="Use Case 1: Smart Lab & Building Energy">
+                <div class="slide-kicker">Part 2 • Real-World Use Case 01</div>
+                <h2 class="slide-title">Smart Lab &amp; Building Energy</h2>
+
+                <div class="grid grid-cols-12 gap-7 flex-1 items-center">
+                    <!-- Left: Isometric Smart Building SVG -->
+                    <div class="col-span-6 card p-4 h-full flex items-center justify-center">
+                        <svg viewBox="0 0 460 360" class="w-full h-full">
+                            <!-- Isometric Room Floor -->
+                            <polygon points="230,60 410,145 230,230 50,145" fill="rgba(45,212,191,0.08)"
+                                stroke="#2dd4bf" stroke-width="2" />
+                            <!-- Left & Right Walls -->
+                            <polygon points="50,145 230,230 230,315 50,230" fill="rgba(56,189,248,0.08)"
+                                stroke="#38bdf8" stroke-width="1.8" />
+                            <polygon points="410,145 230,230 230,315 410,230" fill="rgba(45,212,191,0.12)"
+                                stroke="#2dd4bf" stroke-width="1.8" />
+                            <!-- Thermal Heatmap Zones -->
+                            <ellipse cx="185" cy="145" rx="58" ry="26" fill="rgba(251,146,60,0.38)" stroke="#fb923c"
+                                stroke-width="1.5" class="pulse-node" />
+                            <ellipse cx="290" cy="150" rx="52" ry="22" fill="rgba(56,189,248,0.32)" stroke="#38bdf8"
+                                stroke-width="1.5" />
+                            <!-- HVAC Airflow Vectors -->
+                            <path d="M 320 95 Q 260 115 210 135" fill="none" stroke="#38bdf8" stroke-width="2.5"
+                                class="flow-right" />
+                            <path d="M 335 110 Q 280 128 235 148" fill="none" stroke="#38bdf8" stroke-width="2.5"
+                                class="flow-right" />
+                            <!-- Floating Telemetry HUD -->
+                            <rect x="20" y="18" width="150" height="62" rx="8" fill="#0f172a" stroke="#fb923c"
+                                stroke-width="1.5" />
+                            <text x="34" y="42" fill="#fb923c" font-family="JetBrains Mono" font-size="11"
+                                font-weight="700">ZONE A: 27.8°C</text>
+                            <text x="34" y="64" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">HVAC: COOLING
+                                ON</text>
+
+                            <rect x="290" y="270" width="155" height="62" rx="8" fill="#0f172a" stroke="#2dd4bf"
+                                stroke-width="1.5" />
+                            <text x="304" y="294" fill="#2dd4bf" font-family="JetBrains Mono" font-size="11"
+                                font-weight="700">LOAD: 4.2 kW</text>
+                            <text x="304" y="316" fill="#34d399" font-family="JetBrains Mono" font-size="10">SAVED: -18%
+                                TODAY</text>
+                        </svg>
+                    </div>
+
+                    <!-- Right: 4 Concise Structured Cards -->
+                    <div class="col-span-6 space-y-3.5">
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-teal mb-1"><i
+                                    class="fa-solid fa-temperature-half mr-2"></i>PHYSICAL</div>
+                            <p class="text-base text-sec">Temp/Humidity, Occupancy sensors, and Power meters.</p>
+                        </div>
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-cyan mb-1"><i
+                                    class="fa-solid fa-cube mr-2"></i>VIRTUAL 3D</div>
+                            <p class="text-base text-sec">Live thermal heatmap &amp; HVAC airflow visualization.</p>
+                        </div>
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-orange mb-1"><i
+                                    class="fa-solid fa-chart-line mr-2"></i>AI ANALYTICS</div>
+                            <p class="text-base text-sec">Energy demand forecasting &amp; cooling anomaly detection.</p>
+                        </div>
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-emerald mb-1"><i
+                                    class="fa-solid fa-sliders mr-2"></i>ACTUATION</div>
+                            <p class="text-base text-sec">Automated HVAC scheduling &amp; lighting optimization.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 17: USE CASE 2 — SMART GREENHOUSE
+           ==================================================================== -->
+            <section class="slide" data-section="WEEK 1 INTRO" data-title="Use Case 2: Smart Greenhouse">
+                <div class="slide-kicker">Part 2 • Real-World Use Case 02</div>
+                <h2 class="slide-title">Smart Greenhouse</h2>
+
+                <div class="grid grid-cols-12 gap-7 flex-1 items-center">
+                    <!-- Left: Smart Greenhouse SVG -->
+                    <div class="col-span-6 card p-4 h-full flex items-center justify-center">
+                        <svg viewBox="0 0 460 360" class="w-full h-full">
+                            <!-- Greenhouse Glass Frame -->
+                            <polygon points="50,150 230,55 410,150 410,305 50,305" fill="rgba(52,211,153,0.06)"
+                                stroke="#34d399" stroke-width="2" />
+                            <line x1="230" y1="55" x2="230" y2="305" stroke="#34d399" stroke-width="1"
+                                stroke-dasharray="4 4" />
+                            <!-- Misting Nozzles & Water Drops -->
+                            <line x1="120" y1="135" x2="340" y2="135" stroke="#38bdf8" stroke-width="3" />
+                            <line x1="160" y1="138" x2="160" y2="215" stroke="#38bdf8" stroke-width="2"
+                                class="flow-right" />
+                            <line x1="230" y1="138" x2="230" y2="215" stroke="#38bdf8" stroke-width="2"
+                                class="flow-right" />
+                            <line x1="300" y1="138" x2="300" y2="215" stroke="#38bdf8" stroke-width="2"
+                                class="flow-right" />
+                            <!-- Plant Beds -->
+                            <rect x="90" y="250" width="280" height="36" rx="6" fill="#3f2e21" stroke="#a16207"
+                                stroke-width="1.5" />
+                            <!-- Plants -->
+                            <circle cx="145" cy="232" r="18" fill="#10b981" fill-opacity="0.7" />
+                            <circle cx="230" cy="228" r="22" fill="#34d399" fill-opacity="0.8" />
+                            <circle cx="315" cy="232" r="18" fill="#10b981" fill-opacity="0.7" />
+                            <!-- Soil Sensor Node -->
+                            <circle cx="230" cy="268" r="6" fill="#fb923c" class="pulse-node" />
+                            <!-- Environmental Gauges -->
+                            <rect x="20" y="16" width="142" height="58" rx="8" fill="#0f172a" stroke="#34d399"
+                                stroke-width="1.5" />
+                            <text x="32" y="39" fill="#34d399" font-family="JetBrains Mono" font-size="11"
+                                font-weight="700">SOIL: 64% OK</text>
+                            <text x="32" y="59" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">CO2: 440
+                                ppm</text>
+
+                            <rect x="298" y="16" width="144" height="58" rx="8" fill="#0f172a" stroke="#38bdf8"
+                                stroke-width="1.5" />
+                            <text x="310" y="39" fill="#38bdf8" font-family="JetBrains Mono" font-size="11"
+                                font-weight="700">MISTING: AUTO</text>
+                            <text x="310" y="59" fill="#cbd5e1" font-family="JetBrains Mono" font-size="10">HUMIDITY:
+                                72%</text>
+                        </svg>
+                    </div>
+
+                    <!-- Right: 4 Concise Structured Cards -->
+                    <div class="col-span-6 space-y-3.5">
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-emerald mb-1"><i
+                                    class="fa-solid fa-droplet mr-2"></i>PHYSICAL</div>
+                            <p class="text-base text-sec">Soil moisture, ambient light, CO2 &amp; humidity sensors.</p>
+                        </div>
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-teal mb-1"><i
+                                    class="fa-solid fa-seedling mr-2"></i>VIRTUAL 3D</div>
+                            <p class="text-base text-sec">3D crop zone health &amp; live microclimate map.</p>
+                        </div>
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-orange mb-1"><i
+                                    class="fa-solid fa-brain mr-2"></i>AI ANALYTICS</div>
+                            <p class="text-base text-sec">Crop stress prediction &amp; precision irrigation forecasting.
+                            </p>
+                        </div>
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-cyan mb-1"><i
+                                    class="fa-solid fa-faucet-drip mr-2"></i>ACTUATION</div>
+                            <p class="text-base text-sec">Automated water valves, misting nozzles &amp; ventilation
+                                vents.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 18: USE CASE 3 — SMART CITY & URBAN INFRASTRUCTURE
+           ==================================================================== -->
+            <section class="slide" data-section="WEEK 1 INTRO"
+                data-title="Use Case 3: Smart City & Urban Infrastructure">
+                <div class="slide-kicker">Part 2 • Real-World Use Case 03</div>
+                <h2 class="slide-title">Smart City &amp; Urban Infrastructure</h2>
+
+                <div class="grid grid-cols-12 gap-7 flex-1 items-center">
+                    <!-- Left: Smart City Intersection SVG -->
+                    <div class="col-span-6 card p-4 h-full flex items-center justify-center">
+                        <svg viewBox="0 0 460 360" class="w-full h-full">
+                            <!-- Roads -->
+                            <rect x="180" y="20" width="100" height="320" fill="#1e293b" stroke="#475569"
+                                stroke-width="1.5" />
+                            <rect x="20" y="130" width="420" height="100" fill="#1e293b" stroke="#475569"
+                                stroke-width="1.5" />
+                            <!-- Traffic Flow Vectors -->
+                            <line x1="210" y1="30" x2="210" y2="330" stroke="#2dd4bf" stroke-width="3"
+                                class="flow-right" />
+                            <line x1="250" y1="330" x2="250" y2="30" stroke="#38bdf8" stroke-width="3"
+                                class="flow-left" />
+                            <line x1="30" y1="160" x2="430" y2="160" stroke="#fb923c" stroke-width="3"
+                                class="flow-right" />
+                            <line x1="430" y1="200" x2="30" y2="200" stroke="#2dd4bf" stroke-width="3"
+                                class="flow-left" />
+                            <!-- City Blocks -->
+                            <rect x="45" y="38" width="110" height="70" rx="6" fill="rgba(56,189,248,0.12)"
+                                stroke="#38bdf8" stroke-width="1.5" />
+                            <rect x="305" y="38" width="110" height="70" rx="6" fill="rgba(45,212,191,0.12)"
+                                stroke="#2dd4bf" stroke-width="1.5" />
+                            <rect x="45" y="252" width="110" height="70" rx="6" fill="rgba(167,139,250,0.12)"
+                                stroke="#a78bfa" stroke-width="1.5" />
+                            <rect x="305" y="252" width="110" height="70" rx="6" fill="rgba(251,146,60,0.12)"
+                                stroke="#fb923c" stroke-width="1.5" />
+                            <!-- Smart Signal Nodes -->
+                            <circle cx="180" cy="130" r="8" fill="#34d399" class="pulse-node" />
+                            <circle cx="280" cy="230" r="8" fill="#fb923c" class="pulse-node" />
+                            <!-- Urban Telemetry Overlay -->
+                            <text x="100" y="78" fill="#38bdf8" font-family="JetBrains Mono" font-size="11"
+                                font-weight="700" text-anchor="middle">GRID: 98%</text>
+                            <text x="360" y="78" fill="#2dd4bf" font-family="JetBrains Mono" font-size="11"
+                                font-weight="700" text-anchor="middle">FLOW: 42 km/h</text>
+                            <text x="100" y="292" fill="#a78bfa" font-family="JetBrains Mono" font-size="11"
+                                font-weight="700" text-anchor="middle">AQI: 38 GOOD</text>
+                            <text x="360" y="292" fill="#fb923c" font-family="JetBrains Mono" font-size="11"
+                                font-weight="700" text-anchor="middle">SIGNAL: ADAPT</text>
+                        </svg>
+                    </div>
+
+                    <!-- Right: 4 Concise Structured Cards -->
+                    <div class="col-span-6 space-y-3.5">
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-teal mb-1"><i
+                                    class="fa-solid fa-traffic-light mr-2"></i>PHYSICAL</div>
+                            <p class="text-base text-sec">Traffic counters, road sensors, power grid &amp; weather
+                                telemetry.</p>
+                        </div>
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-cyan mb-1"><i
+                                    class="fa-solid fa-city mr-2"></i>VIRTUAL 3D</div>
+                            <p class="text-base text-sec">City-scale spatial model with live traffic &amp; energy
+                                layers.</p>
+                        </div>
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-orange mb-1"><i
+                                    class="fa-solid fa-route mr-2"></i>AI ANALYTICS</div>
+                            <p class="text-base text-sec">Congestion prediction, disaster &amp; flood risk simulation.
+                            </p>
+                        </div>
+                        <div class="card p-4">
+                            <div class="font-mono-code text-xs font-bold text-violet mb-1"><i
+                                    class="fa-solid fa-bolt mr-2"></i>ACTUATION</div>
+                            <p class="text-base text-sec">Adaptive traffic signal timing &amp; dynamic rerouting.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 19: IN-CLASS ACTIVITY — DESIGN YOUR FIRST TWIN
+           (NO "Workshop", NO "AI" / "AI-Assisted", Built-in Countdown Timer)
+           ==================================================================== -->
+            <section class="slide" data-section="ACTIVITY" data-title="In-Class Activity: Design Your First Twin">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <div class="slide-kicker text-orange">In-Class Activity • 15–20 Mins</div>
+                        <h2 class="slide-title mb-0">Design Your First Twin</h2>
+                    </div>
+
+                    <!-- Built-in Interactive Classroom Countdown Timer -->
+                    <div class="card px-5 py-3 flex items-center gap-4" style="border-color: var(--accent-orange);">
+                        <div id="timer-display"
+                            class="font-mono-code text-3xl font-extrabold text-orange w-[105px] text-center">15:00</div>
+                        <div class="flex items-center gap-1.5">
+                            <button class="mode-btn text-xs py-1 px-2.5" onclick="setTimer(900)">15m</button>
+                            <button class="mode-btn text-xs py-1 px-2.5" onclick="setTimer(1200)">20m</button>
+                            <button class="mode-btn text-xs py-1 px-2.5" onclick="setTimer(60)">1m Pitch</button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button id="timer-toggle" class="ctrl-btn" onclick="toggleTimer()" title="Start / Pause"><i
+                                    class="fa-solid fa-play"></i></button>
+                            <button class="ctrl-btn" onclick="resetTimer()" title="Reset"><i
+                                    class="fa-solid fa-rotate-left"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-6 flex-1 items-stretch mt-2">
+                    <!-- Steps 1, 2, 4 -->
+                    <div class="col-span-5 flex flex-col justify-between gap-4">
+                        <div class="card p-5 flex gap-4 items-start">
+                            <span class="font-mono-code text-2xl font-extrabold text-teal">01</span>
+                            <div>
+                                <h3 class="font-bold text-lg mb-1">Form Groups (3–4 Students)</h3>
+                                <p class="text-sm text-sec">Build your initial team for weekly labs and the course
+                                    mini-project.</p>
+                            </div>
+                        </div>
+                        <div class="card p-5 flex gap-4 items-start">
+                            <span class="font-mono-code text-2xl font-extrabold text-cyan">02</span>
+                            <div>
+                                <h3 class="font-bold text-lg mb-1">Pick 1 Target Object</h3>
+                                <p class="text-sm text-sec">Choose a real everyday object or campus space (e.g., lab AC,
+                                    water dispenser, campus parking, coffee machine).</p>
+                            </div>
+                        </div>
+                        <div class="card p-5 flex gap-4 items-start">
+                            <span class="font-mono-code text-2xl font-extrabold text-orange">04</span>
+                            <div>
+                                <h3 class="font-bold text-lg mb-1">1-Minute Pitch</h3>
+                                <p class="text-sm text-sec">Share your team's closed-loop concept with the class.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Define 4 Elements -->
+                    <div class="col-span-7 card p-6 flex flex-col justify-between"
+                        style="border: 2px solid var(--border-strong);">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="font-mono-code text-2xl font-extrabold text-teal">03</span>
+                            <h3 class="font-bold text-xl">Define 4 Twin Elements</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 flex-1">
+                            <div class="card-alt p-4">
+                                <div class="font-mono-code text-xs font-bold text-teal mb-1.5">1. SENSORS (PHYSICAL)
+                                </div>
+                                <p class="text-sm text-sec">What real-world metrics will you measure?</p>
+                            </div>
+                            <div class="card-alt p-4">
+                                <div class="font-mono-code text-xs font-bold text-cyan mb-1.5">2. 3D VISUAL (VIRTUAL)
+                                </div>
+                                <p class="text-sm text-sec">What should the 3D scene show?</p>
+                            </div>
+                            <div class="card-alt p-4">
+                                <div class="font-mono-code text-xs font-bold text-orange mb-1.5">3. PREDICTION
+                                    (ANALYTICS)</div>
+                                <p class="text-sm text-sec">What anomaly or future state will it predict?</p>
+                            </div>
+                            <div class="card-alt p-4">
+                                <div class="font-mono-code text-xs font-bold text-emerald mb-1.5">4. ACTUATION
+                                    (CLOSED-LOOP)</div>
+                                <p class="text-sm text-sec">What action will it trigger back in the real world?</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 20: ACTIVITY EXAMPLE — SMART LAB AIR CONDITIONER
+           ==================================================================== -->
+            <section class="slide" data-section="ACTIVITY" data-title="Activity Example: Smart Lab Air Conditioner">
+                <div class="slide-kicker text-teal">In-Class Activity • Reference Example</div>
+                <h2 class="slide-title">Example: Smart Lab Air Conditioner</h2>
+
+                <div class="grid grid-cols-2 gap-5 flex-1 mb-5">
+                    <div class="card p-6">
+                        <div class="font-mono-code text-xs font-bold text-teal mb-2"><i
+                                class="fa-solid fa-temperature-half mr-2"></i>1. SENSORS (PHYSICAL)</div>
+                        <p class="text-lg text-sec leading-relaxed">
+                            ESP32 + BME280 (Temp/Humidity), Occupancy Sensor (mmWave/PIR), and Compressor Current
+                            Sensor.
+                        </p>
+                    </div>
+                    <div class="card p-6">
+                        <div class="font-mono-code text-xs font-bold text-cyan mb-2"><i
+                                class="fa-solid fa-cube mr-2"></i>2. 3D VISUAL (VIRTUAL)</div>
+                        <p class="text-lg text-sec leading-relaxed">
+                            Three.js 3D lab model showing live thermal color zones (heatmap) &amp; real-time AC airflow
+                            state.
+                        </p>
+                    </div>
+                    <div class="card p-6">
+                        <div class="font-mono-code text-xs font-bold text-orange mb-2"><i
+                                class="fa-solid fa-chart-line mr-2"></i>3. PREDICTION (ANALYTICS)</div>
+                        <p class="text-lg text-sec leading-relaxed">
+                            Time-series ML forecasting cooling demand from class schedules &amp; detecting abnormal
+                            power draw before failure.
+                        </p>
+                    </div>
+                    <div class="card p-6">
+                        <div class="font-mono-code text-xs font-bold text-emerald mb-2"><i
+                                class="fa-solid fa-sliders mr-2"></i>4. ACTUATION (CLOSED-LOOP)</div>
+                        <p class="text-lg text-sec leading-relaxed">
+                            Automated IR/Relay pre-cooling before class, auto shut-off when empty, and maintenance
+                            alerts.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bottom Insight Banner -->
+                <div class="p-4 rounded-xl border text-center"
+                    style="background: var(--pill-bg); border-color: var(--border-strong);">
+                    <p class="font-mono-code text-base font-bold text-primary">
+                        Steps 1 + 2 = <span class="text-teal">Digital Shadow</span> (Monitoring Only) &nbsp;&rarr;&nbsp;
+                        Adding Steps 3 + 4 = <span class="text-orange">Closed-Loop Digital Twin!</span>
+                    </p>
+                </div>
+            </section>
+
+            <!-- ====================================================================
+           SLIDE 21: Q&A & NEXT WEEK PREVIEW
+           ==================================================================== -->
+            <section class="slide" data-section="ACTIVITY" data-title="Q&A & Next Week Preview">
+                <div class="grid grid-cols-12 gap-8 flex-1 items-center">
+                    <!-- Left: Questions & Instructor Details -->
+                    <div class="col-span-6 flex flex-col justify-center">
+                        <div class="w-16 h-1.5 rounded-full bg-teal-400 mb-6"></div>
+                        <div class="slide-kicker">End of Week 1</div>
+                        <h2 class="text-6xl font-extrabold tracking-tight mb-5">Questions &amp; Discussion</h2>
+                        <p class="text-xl text-sec mb-10">
+                            Let's discuss your project ideas, hardware kits, or course expectations.
+                        </p>
+                        <div class="card p-5">
+                            <div class="font-bold text-lg">Dr. Pruk Sasithong</div>
+                            <div class="text-sm text-sec mt-1">Department of Electrical &amp; Computer Engineering,
+                                KMUTNB</div>
+                            <div class="font-mono-code text-xs text-teal mt-2">010123219 • Semester 2/2569 (2026/2)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Next Week Preview -->
+                    <div class="col-span-6 card p-8 flex flex-col justify-between"
+                        style="border-top: 4px solid var(--accent-orange);">
+                        <div>
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full font-mono-code text-xs font-bold mb-5"
+                                style="background: rgba(251,146,60,0.15); color: var(--accent-orange);">
+                                <i class="fa-solid fa-forward"></i> NEXT WEEK PREVIEW • WEEK 2
+                            </div>
+                            <h3 class="text-3xl font-extrabold leading-tight mb-4">
+                                AI for 3D Environments &amp; Asset Generation
+                            </h3>
+                            <ul class="space-y-3.5 text-base text-sec">
+                                <li><i class="fa-solid fa-wand-magic-sparkles text-orange mr-3"></i>Generative 3D
+                                    workflows for assets &amp; scenes</li>
+                                <li><i class="fa-solid fa-file-export text-teal mr-3"></i>Exporting optimized <code
+                                        class="font-mono-code text-sm">.gltf / .glb</code> models for web</li>
+                                <li><i class="fa-solid fa-cubes text-cyan mr-3"></i>Mesh optimization &amp; polygon
+                                    reduction</li>
+                                <li><i class="fa-solid fa-palette text-violet mr-3"></i>Basic UV mapping &amp; PBR
+                                    materials</li>
+                            </ul>
+                        </div>
+                        <div class="mt-6 pt-4 border-t text-xs font-mono-code text-mut"
+                            style="border-color: var(--border-subtle);">
+                            REMINDER: Please install Node.js, Python 3.10+, Docker &amp; VS Code before Week 2.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION & CONTROL BAR -->
+    <nav id="control-bar" aria-label="Presentation Controls">
+        <button class="ctrl-btn" id="btn-prev" title="Previous Slide (Left Arrow)"><i
+                class="fa-solid fa-chevron-left"></i></button>
+        <span id="section-pill" class="section-pill">SYLLABUS</span>
+        <div id="progress-track" title="Click to jump to slide">
+            <div id="progress-fill"></div>
+        </div>
+        <span id="slide-counter" class="font-mono-code text-xs font-bold w-14 text-center">01 / 21</span>
+        <button class="ctrl-btn" id="btn-next" title="Next Slide (Right Arrow / Space)"><i
+                class="fa-solid fa-chevron-right"></i></button>
+        <div class="w-px h-5" style="background: var(--border-subtle);"></div>
+        <button class="ctrl-btn" id="btn-overview" title="Slide Overview Grid (G)"><i class="fa-solid fa-grid-2"></i><i
+                class="fa-solid fa-table-cells"></i></button>
+        <button class="ctrl-btn" id="btn-theme" title="Toggle Dark / Light Theme (T)"><i
+                class="fa-solid fa-sun"></i></button>
+        <button class="ctrl-btn" id="btn-fullscreen" title="Toggle Fullscreen (F)"><i
+                class="fa-solid fa-expand"></i></button>
+    </nav>
+
+    <!-- SLIDE OVERVIEW GRID MODAL -->
+    <div id="overview-modal" role="dialog" aria-modal="true" aria-label="Slide Overview">
+        <div class="flex items-center justify-between max-w-6xl w-full mx-auto mb-6">
+            <div>
+                <div class="font-mono-code text-xs text-teal uppercase font-bold">010123219 • Digital Twin and AI</div>
+                <h2 class="text-2xl font-extrabold text-white">Slide Overview (21 Slides)</h2>
+            </div>
+            <button class="ctrl-btn" onclick="toggleOverview(false)" title="Close (Esc)"><i
+                    class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="overview-grid" class="grid grid-cols-3 md:grid-cols-4 gap-4 max-w-6xl w-full mx-auto pb-8"></div>
+    </div>
+
+    <script>
+        // ========================================================================
+        // PRESENTATION STATE & CORE NAVIGATION
+        // ========================================================================
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const totalSlides = slides.length;
+        let currentIndex = 0;
+
+        const stageWrapper = document.getElementById('stage-wrapper');
+        const slideCounter = document.getElementById('slide-counter');
+        const sectionPill = document.getElementById('section-pill');
+        const progressFill = document.getElementById('progress-fill');
+        const progressTrack = document.getElementById('progress-track');
+        const overviewModal = document.getElementById('overview-modal');
+        const overviewGrid = document.getElementById('overview-grid');
+
+        // Clean up duplicate icon in overview button
+        document.getElementById('btn-overview').innerHTML = '<i class="fa-solid fa-table-cells"></i>';
+
+        function scaleStage() {
+            const padX = 32;
+            const padY = 92;
+            const availW = window.innerWidth - padX;
+            const availH = window.innerHeight - padY;
+            const scale = Math.min(availW / 1280, availH / 720, 1.35);
+            stageWrapper.style.transform = `scale(${Math.max(scale, 0.25)})`;
+        }
+
+        function goToSlide(index) {
+            const clamped = Math.max(0, Math.min(totalSlides - 1, index));
+            if (clamped === currentIndex && slides[clamped].classList.contains('active')) return;
+
+            slides.forEach((s, i) => {
+                s.classList.remove('active', 'prev-exit');
+                if (i < clamped) s.classList.add('prev-exit');
+            });
+
+            currentIndex = clamped;
+            slides[currentIndex].classList.add('active');
+            updateUI();
+        }
+
+        function updateUI() {
+            const num = String(currentIndex + 1).padStart(2, '0');
+            const tot = String(totalSlides).padStart(2, '0');
+            slideCounter.textContent = `${num} / ${tot}`;
+            sectionPill.textContent = slides[currentIndex].dataset.section || 'SLIDE';
+            progressFill.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+            // Highlight current slide in overview grid
+            document.querySelectorAll('.overview-item').forEach((item, i) => {
+                item.classList.toggle('current', i === currentIndex);
+            });
+        }
+
+        // Build Overview Grid
+        function buildOverview() {
+            overviewGrid.innerHTML = '';
+            slides.forEach((s, i) => {
+                const btn = document.createElement('button');
+                btn.className = `overview-item ${i === currentIndex ? 'current' : ''}`;
+                btn.innerHTML = `
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="font-mono-code text-xs font-bold text-teal">${String(i + 1).padStart(2, '0')}</span>
+            <span class="font-mono-code text-[10px] text-mut">${s.dataset.section}</span>
+          </div>
+          <div class="text-sm font-bold leading-snug">${s.dataset.title}</div>
+        `;
+                btn.addEventListener('click', () => {
+                    goToSlide(i);
+                    toggleOverview(false);
+                });
+                overviewGrid.appendChild(btn);
+            });
+        }
+
+        function toggleOverview(forceState) {
+            const isOpen = typeof forceState === 'boolean' ? forceState : !overviewModal.classList.contains('open');
+            overviewModal.classList.toggle('open', isOpen);
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            document.getElementById('btn-theme').innerHTML = next === 'dark'
+                ? '<i class="fa-solid fa-sun"></i>'
+                : '<i class="fa-solid fa-moon"></i>';
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => { });
+            } else {
+                document.exitFullscreen().catch(() => { });
+            }
+        }
+
+        // Button Event Listeners
+        document.getElementById('btn-prev').addEventListener('click', () => goToSlide(currentIndex - 1));
+        document.getElementById('btn-next').addEventListener('click', () => goToSlide(currentIndex + 1));
+        document.getElementById('btn-overview').addEventListener('click', () => toggleOverview());
+        document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+        document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+
+        progressTrack.addEventListener('click', (e) => {
+            const rect = progressTrack.getBoundingClientRect();
+            const ratio = (e.clientX - rect.left) / rect.width;
+            const target = Math.floor(ratio * totalSlides);
+            goToSlide(target);
+        });
+
+        // Keyboard Shortcuts
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.key === 'Escape') { toggleOverview(false); return; }
+            if (overviewModal.classList.contains('open')) return;
+
+            switch (e.key) {
+                case 'ArrowRight':
+                case ' ':
+                case 'PageDown':
+                    e.preventDefault();
+                    goToSlide(currentIndex + 1);
+                    break;
+                case 'ArrowLeft':
+                case 'PageUp':
+                    e.preventDefault();
+                    goToSlide(currentIndex - 1);
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    goToSlide(0);
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    goToSlide(totalSlides - 1);
+                    break;
+                case 'f':
+                case 'F':
+                    toggleFullscreen();
+                    break;
+                case 'g':
+                case 'G':
+                    toggleOverview();
+                    break;
+                case 't':
+                case 'T':
+                    toggleTheme();
+                    break;
+            }
+        });
+
+        // ========================================================================
+        // SLIDE 10: INTERACTIVE 4-LAYER ARCHITECTURE
+        // ========================================================================
+        const archDetails = {
+            ai: {
+                title: '4. Intelligence & Deployment',
+                desc: 'Runs time-series anomaly detection & forecasting models, publishes automated control actions via MQTT, and packages all services in Docker Compose.'
+            },
+            virtual: {
+                title: '3. Virtual & Immersive Layer',
+                desc: 'Uses AI 3D creation tools to generate .gltf/.glb assets, renders interactive 3D scenes in Three.js, and supports immersive VR/AR/MR via WebXR.'
+            },
+            comm: {
+                title: '2. Communication & Data Layer',
+                desc: 'Bridges edge devices and browser clients using low-latency MQTT (Mosquitto Broker), WebSockets, and Node.js / Python FastAPI backends.'
+            },
+            physical: {
+                title: '1. Physical Layer (Edge & IoT)',
+                desc: 'ESP32 microcontrollers sample live environmental/position sensors as JSON telemetry and execute physical actuation via relays and servos.'
+            }
+        };
+
+        document.querySelectorAll('.layer-box').forEach((box) => {
+            box.addEventListener('click', () => {
+                document.querySelectorAll('.layer-box').forEach((b) => b.classList.remove('active-layer'));
+                box.classList.add('active-layer');
+                const info = archDetails[box.dataset.layer];
+                document.getElementById('arch-detail-title').textContent = info.title;
+                document.getElementById('arch-detail-desc').textContent = info.desc;
+            });
+        });
+
+        // ========================================================================
+        // SLIDE 12: INTERACTIVE MODEL VS. SHADOW VS. TWIN
+        // ========================================================================
+        function setTwinMode(mode) {
+            document.querySelectorAll('#twin-mode-buttons .mode-btn').forEach((b) => {
+                b.classList.toggle('active', b.dataset.mode === mode);
+            });
+
+            const p2v = document.getElementById('arrow-p2v');
+            const hp2v = document.getElementById('head-p2v');
+            const lp2v = document.getElementById('label-p2v');
+            const v2p = document.getElementById('arrow-v2p');
+            const hv2p = document.getElementById('head-v2p');
+            const lv2p = document.getElementById('label-v2p');
+
+            // Reset cards
+            ['model', 'shadow', 'twin'].forEach((m) => {
+                const c = document.getElementById(`card-${m}`);
+                c.style.opacity = m === mode ? '1' : '0.45';
+                c.style.borderColor = m === mode ? 'var(--accent-orange)' : 'var(--border-subtle)';
+            });
+
+            if (mode === 'model') {
+                p2v.setAttribute('stroke', '#64748b');
+                p2v.classList.remove('flow-right');
+                p2v.setAttribute('stroke-dasharray', '6 6');
+                hp2v.setAttribute('fill', '#64748b');
+                lp2v.textContent = 'MANUAL: Offline CAD / 3D Updates Only';
+                lp2v.setAttribute('fill', '#94a3b8');
+
+                v2p.setAttribute('stroke', '#64748b');
+                v2p.classList.remove('flow-left');
+                v2p.setAttribute('stroke-dasharray', '6 6');
+                hv2p.setAttribute('fill', '#64748b');
+                lv2p.textContent = 'MANUAL: No Automated Control Back';
+                lv2p.setAttribute('fill', '#94a3b8');
+            } else if (mode === 'shadow') {
+                p2v.setAttribute('stroke', '#2dd4bf');
+                p2v.classList.add('flow-right');
+                p2v.removeAttribute('stroke-dasharray');
+                hp2v.setAttribute('fill', '#2dd4bf');
+                lp2v.textContent = 'AUTO: One-Way Live Sensor Telemetry';
+                lp2v.setAttribute('fill', '#2dd4bf');
+
+                v2p.setAttribute('stroke', '#64748b');
+                v2p.classList.remove('flow-left');
+                v2p.setAttribute('stroke-dasharray', '6 6');
+                hv2p.setAttribute('fill', '#64748b');
+                lv2p.textContent = 'MANUAL: Monitoring Only (No Actuation)';
+                lv2p.setAttribute('fill', '#94a3b8');
+            } else {
+                p2v.setAttribute('stroke', '#2dd4bf');
+                p2v.classList.add('flow-right');
+                p2v.removeAttribute('stroke-dasharray');
+                hp2v.setAttribute('fill', '#2dd4bf');
+                lp2v.textContent = 'AUTO: Real-Time Telemetry (MQTT)';
+                lp2v.setAttribute('fill', '#2dd4bf');
+
+                v2p.setAttribute('stroke', '#fb923c');
+                v2p.classList.add('flow-left');
+                v2p.removeAttribute('stroke-dasharray');
+                hv2p.setAttribute('fill', '#fb923c');
+                lv2p.textContent = 'AUTO: AI Actuation & Control (Closed-Loop)';
+                lv2p.setAttribute('fill', '#fb923c');
+            }
+        }
+
+        document.querySelectorAll('#twin-mode-buttons .mode-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setTwinMode(btn.dataset.mode));
+        });
+
+        // ========================================================================
+        // SLIDE 14: INTERACTIVE FIVE MATURITY LEVELS
+        // ========================================================================
+        const maturityData = {
+            1: { title: 'L1 Descriptive — Static 3D/CAD Model', desc: 'Visualizes geometry and structural documentation without live sensor connectivity.' },
+            2: { title: 'L2 Informative — Live Monitoring (Digital Shadow)', desc: 'Streams real-time IoT telemetry onto dashboards and 3D models to mirror current physical state.' },
+            3: { title: 'L3 Predictive — Early Fault Detection', desc: 'Applies machine learning to historical and live time-series telemetry to predict component wear or anomalies before failures occur.' },
+            4: { title: 'L4 Prescriptive — What-If Simulation', desc: 'Simulates alternative scenarios and recommends optimal operational actions to human operators.' },
+            5: { title: 'L5 Autonomous — Closed-Loop Self-Optimization', desc: 'AI agents automatically evaluate anomalies and publish control commands to physical actuators with minimal human intervention.' }
+        };
+
+        document.querySelectorAll('.maturity-step').forEach((step) => {
+            step.addEventListener('click', () => {
+                document.querySelectorAll('.maturity-step').forEach((s) => s.classList.remove('active-step'));
+                step.classList.add('active-step');
+                const d = maturityData[step.dataset.level];
+                document.getElementById('mat-title').textContent = d.title;
+                document.getElementById('mat-desc').textContent = d.desc;
+            });
+        });
+
+        // ========================================================================
+        // SLIDE 19: BUILT-IN CLASSROOM COUNTDOWN TIMER
+        // ========================================================================
+        let timerSeconds = 900;
+        let timerInitial = 900;
+        let timerInterval = null;
+
+        function renderTimer() {
+            const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const s = String(timerSeconds % 60).padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${m}:${s}`;
+        }
+
+        function setTimer(sec) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = sec;
+            timerInitial = sec;
+            document.getElementById('timer-toggle').innerHTML = '<i class="fa-solid fa-play"></i>';
+            renderTimer();
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-toggle');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+            } else {
+                if (timerSeconds <= 0) timerSeconds = timerInitial;
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                timerInterval = setInterval(() => {
+                    if (timerSeconds > 0) {
+                        timerSeconds--;
+                        renderTimer();
+                    } else {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            setTimer(timerInitial);
+        }
+
+        // Initialize on load
+        window.addEventListener('resize', scaleStage);
+        window.addEventListener('load', () => {
+            scaleStage();
+            buildOverview();
+            updateUI();
+            setTwinMode('twin');
+            renderTimer();
+        });
+    </script>
+</body>
+
+</html>
