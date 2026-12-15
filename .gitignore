@@ -1,5 +1,7 @@
-# Instructor-only blueprint (never push to GitHub)
+# Instructor-only blueprint & lecture scripts (never push to GitHub)
 course_master_blueprint.md
+lecture_scripts/
+*_lecture_script.md
 
 # macOS / OS artifacts
 .DS_Store
